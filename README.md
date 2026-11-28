@@ -88,7 +88,7 @@ While a program is running, it restarts by itself whenever you change and save o
 | `01-html-css-bootstrap` | static pages: HTML, CSS and Bootstrap samples | `localhost:8000` |
 | `02-python-intro` | small programs, started by name: `python 01_hello.py` | (programs for the terminal) |
 | `03-python-fastapi` | Python, shown through the pages of a small web application | `localhost:8000` |
-| `04-python-fastapi-actors/01...14` | one web application, built in 14 steps | `localhost:8000` |
+| `04-python-fastapi-actors/01...13` | one web application, built in 13 steps | `localhost:8000` |
 | `05-python-db-sqlite` | SQL scripts, and Python programs that use a database | (programs for the terminal) |
 | `06-python-rest-sqlite/01...02` | RESTful services | `localhost:8001/docs` |
 | `07-python-fastapi-rest-sqlite/...` | a web application (`web-app`) that uses a RESTful service (`rest-service`) | `localhost:8000` and `localhost:8001/docs` |

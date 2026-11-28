@@ -232,15 +232,15 @@ Typical mistakes: the folder templates is not next to main.py (the page answers 
 <div><span>country: </span>US</div>
 ```
 
-- Here `actor` is an **object**: one value made of several named parts, its *attributes*. An attribute is reached with a dot: `actor.first_name`.
+- Here `actor` is an **object** of the data class `Actor`: one value made of several named parts, its *attributes*. An attribute is reached with a dot: `actor.first_name`.
 - `| upper` is a **filter**: it changes the value on its left - here into capital letters. Other filters: `lower`, `length`, `round`.
 - Simple expressions are allowed too: `{{ current_count + 1 }}`.
 
 Sample: `04-python-fastapi-actors/03-actors-model`
 
 Note:
-Objects and classes are the subject of the lecture on object-oriented programming. For now: an object is a value with named parts.
-The template of the sample is templates/components/actors.html; the class Actor is in models/actor.py.
+Data classes are the last part of the lecture on procedural programming.
+The template of the sample is templates/components/actors.html; the data class Actor is in models/actor.py.
 Not every wrong name is silently empty. A wrong attribute after the dot shows nothing. A wrong name before a dot or inside an expression, a wrong filter and a wrong name of a component stop the page with the error 500: the terminal says UndefinedError, or "No filter named ...".
 
 ---
@@ -660,12 +660,8 @@ The function appends the text to the output, writes a line with print(), and sen
 
 ```python
 @router.get("/actordetail/{actor_id}")
-def show(
-    request: Request,
-    actor_id: int,
-    # ... and the services - explained later
-):
-    selected_actor = find_actor(actor_service.get_actors(), actor_id)
+def show(request: Request, actor_id: int):
+    selected_actor = find_actor(actor_service.get_actors(), actor_id)   # the service: later
 ```
 
 - `{actor_id}` in the route is a place for a value: `/actordetail/1`, `/actordetail/2` ...
@@ -902,7 +898,7 @@ A frequent mistake: the function changes the number without global. Python then 
     pages/           one Python module per page             incrementer.py
     templates/       one template per page, the layout      incrementer.html
     static/          files that are sent unchanged          css/app.css
-    models/          classes that describe the data         actor.py
+    models/          data classes that describe the data    actor.py
     helpers/         functions used by several pages        mathematics.py
 ```
 
@@ -915,7 +911,7 @@ app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 
 Note:
 Static files are sent as they are, like the pages of the first part of the course. Bootstrap is linked from a CDN in the layout.
-The actors application has the same structure, with the folder services in the place of helpers, and the file dependencies.py.
+The actors application has the same structure, with the folder services in the place of helpers.
 
 ---
 
@@ -949,43 +945,53 @@ In the actors application the pages are split into modules in step 10.
 
 ---
 
-## Services and dependency injection
+## Services: modules that do a job for the pages
 
 ```python
-def get_actor_service() -> ActorService:      # dependencies.py
-    return _actor_service                     # one object for the whole application
+# services/actor_service.py
+_actors: list[Actor] | None = None        # None: the file has not been read yet
 
 
-@router.get("/actors")                        # pages/actors.py
-def show(
-    request: Request,
-    actor_service: Annotated[ActorService, Depends(get_actor_service)],
-):
+def get_actors() -> list[Actor]:
+    global _actors
+    if _actors is None:
+        _actors = ...                     # read from sample-data/actors.json
+    return _actors
+```
+
+```python
+# pages/actors.py
+from services import actor_service
+
+
+@router.get("/actors")
+def show(request: Request):
     actors = actor_service.get_actors()
 ```
 
-- A **service** is an object that does a job for the pages. This one obtains the actors.
-- **Dependency injection**: the page does not create the service. FastAPI calls `get_actor_service()` and passes the result to `show`.
-- If every page created its own service, every page would have its own copy of the actors - and would have to know where they come from.
+- A **service** is a module with the functions that do one job for the pages. This one obtains the actors.
+- The page only calls `actor_service.get_actors()`. It does not know where the actors come from.
 
 Samples: `04-python-fastapi-actors/08-actors-service-data`, `10-actors-navigation`
 
 Note:
-The service and Depends first appear in step 08; there the function is index, in main.py. The code of the slide is from step 10: dependencies.py and pages/actors.py.
-With separate copies, an actor added on one page would not exist on another.
-In this module the actors come from a file. At the end of the course they come from a RESTful service with a database behind it: a new service class is written and one line of dependencies.py is changed. A page that only reads the actors, such as the dashboard, stays exactly as it is.
-Step 09 adds a second service (messages), which is used by the pages and by the actor service.
-Classes and objects are explained in the lecture on object-oriented programming.
+The service first appears in step 08; there the function is index, in main.py. The code of the slide is from step 10, shortened: services/actor_service.py and pages/actors.py.
+The statement global is explained in the lecture on procedural programming: the function assigns to a variable of the module.
+In this module the actors come from a file. At the end of the course they come from a database: the functions of actor_service.py are written anew, and the pages stay almost as they are. A page that only reads the actors, such as the dashboard, does not change at all.
+Step 09 adds a second service, services/messaging_service.py, which is used by the pages and by the actor service.
 
 ---
 
 ## One service for all the pages
 
-![Three pages - dashboard, actors and actor detail - each declare the parameter actor_service. FastAPI calls get_actor_service() before it calls a page, and passes the result on. The function returns one service object, which holds the actors read from actors.json.](images/fastapi-dependency-injection.svg)
+![Three pages - dashboard, actors and actor detail - each call actor_service.get_actors(). There is only one module services/actor_service.py, with one variable _actors: the list of the actors, read once from actors.json.](images/fastapi-one-service.svg)
 
-Every page gets the **same object**: an actor changed on one page is changed on all of them.
+A module is loaded only once, so its variable `_actors` exists only once: every page gets the **same list**, and an actor changed on one page is changed on all of them.
 
-Sample: `04-python-fastapi-actors/10-actors-navigation/dependencies.py`
+Sample: `04-python-fastapi-actors/10-actors-navigation/services/actor_service.py`
+
+Note:
+If every page read the file itself, every page would have its own copy of the actors: an actor added on one page would not exist on another - and every page would have to know where the actors come from.
 
 ---
 
@@ -1080,54 +1086,6 @@ app.include_router(greeting.router)
 </div></div>
 
 </details>
-
----
-
-## Going further: htmx
-
-- In this lecture every click loads a whole new page.
-- **htmx** is a small JavaScript library. With it an element of the page can ask the server for a **piece of HTML**, and put it into the page that is already shown. We write no JavaScript, only attributes:
-
-```html
-<input id="search-box" name="search" value="{{ search }}" autocomplete="off"
-    hx-get="/search" hx-trigger="input changed delay:300ms" hx-target="#search-result" />
-```
-
-- `hx-get`: the address to ask for. `hx-trigger`: when - the text has changed, and the user has paused for 0.3 seconds. `hx-target`: where the answer is put.
-- On the server nothing is new: `/search` is a route whose template is not a whole page, only the items of a list.
-
-Sample: `04-python-fastapi-actors/14-actors-htmx-search` (an optional step)
-
-Note:
-Demonstration: type "tom" into the search box of the dashboard and watch the Network tab of the browser: every pause sends a request to /search?search=..., and the address of the page does not change.
-Without JavaScript the form still works as in step 13: the button Search loads the whole page again.
-
----
-
-## htmx at work
-
-<div class="columns"><div>
-
-![The dashboard of Vanity Fair: tom is typed into the search box, and below it are Tom CRUISE (US) and Tom HANKS (US). The address is still localhost:8000/dashboard.](images/fastapi-htmx-search.png)
-
-</div><div>
-
-- The user types `tom`, and pauses.
-- htmx asks for `GET /search?search=tom`.
-- The answer is only the items of the list:
-
-```html
-<li>
-    <a href="/actordetail/5">
-        Tom CRUISE (US)
-    </a>
-</li>
-...
-```
-
-- htmx puts them into `#search-result`. The rest of the page stays - and the address is still `/dashboard`.
-
-</div></div>
 
 ---
 

@@ -15,7 +15,7 @@ Then open <http://localhost:8000>. What the pages write with `print()` appears i
 | Loops | Factorial and Power with W, DW and F | `while`, a loop with the condition at the end, `for` and `range` |
 | Functions | Factorial, Power, Guessing, Power module | functions, parameters, `return`, modules |
 | Lists | Indexing, Iteration, Iteration function, Iteration module, Min Max 5 | lists, indexes, slices, loops over lists |
-| Classes | Actors, Actors module, Fetch data | classes and objects, reading JSON |
+| Classes | Actors, Actors module, Fetch data | data classes and their objects, reading JSON |
 
 ## How a page is made
 
@@ -40,7 +40,7 @@ Other files:
 | `templating.py` | the template engine and the content of the menu |
 | `templates/layout.html`, `nav_menu.html` | the frame that is the same on every page |
 | `helpers/` | functions used by several pages (the modules `mathematics` and `list_helper`) |
-| `models/actor.py` | the class `Actor` |
+| `models/actor.py` | the data class `Actor` |
 | `static/` | the style sheet |
 
 When a value in a form cannot be converted (a text where a number is expected), the application shows the page

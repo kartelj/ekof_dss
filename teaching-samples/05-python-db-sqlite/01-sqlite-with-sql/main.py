@@ -9,27 +9,27 @@ Every run adds one row, so run the program several times and watch the table gro
 
 from pathlib import Path
 
-from sqlite_service import SqliteService
+import sqlite_service
 
 DATABASE_FILE = Path(__file__).parent / "actors.db"
 
 
 def main():
-    service = SqliteService(DATABASE_FILE)
-    service.create_table()
+    connection = sqlite_service.connect(DATABASE_FILE)
+    sqlite_service.create_table(connection)
 
     # Fetch data
-    result = service.get_data()
+    result = sqlite_service.get_data(connection)
     print("Data from table:")
     for row in result:
         print(dict(row))
 
     # Insert data
-    new_id = service.insert_data("Franco", "Nero")
+    new_id = sqlite_service.insert_data(connection, "Franco", "Nero")
     print("Insert response:")
     print("actor_id of the new row:", new_id)
 
-    service.close()
+    connection.close()
 
 
 if __name__ == "__main__":

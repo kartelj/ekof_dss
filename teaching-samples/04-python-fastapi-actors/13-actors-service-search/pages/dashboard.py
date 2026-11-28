@@ -1,20 +1,13 @@
-from typing import Annotated
+from fastapi import APIRouter, Request
 
-from fastapi import APIRouter, Depends, Request
-
-from dependencies import get_actor_service
-from services.actor_service import ActorService
+from services import actor_service
 from templating import templates
 
 router = APIRouter()
 
 
 @router.get("/dashboard")
-def show(
-    request: Request,
-    actor_service: Annotated[ActorService, Depends(get_actor_service)],
-    search: str = "",
-):
+def show(request: Request, search: str = ""):
     """The parameter search is the text typed into the search box: /dashboard?search=tom"""
     actors = actor_service.get_actors()
     top_actors = actors[:4]  # the first four actors of the list

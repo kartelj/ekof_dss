@@ -2,8 +2,8 @@
 Step 8: a service for the data.
 
 The pages should not care where the actors come from. Reading the file is moved
-into a service (the folder services), and the functions below receive the service
-as a parameter (see dependencies.py).
+into a service: the module services/actor_service.py. The functions below only
+call actor_service.get_actors(), and every call gives the same list of actors.
 
 Start it with      python main.py
 and then open      http://localhost:8000
@@ -14,14 +14,13 @@ from pathlib import Path
 from typing import Annotated
 
 import uvicorn
-from fastapi import Depends, FastAPI, Form, HTTPException, Request, status
+from fastapi import FastAPI, Form, HTTPException, Request, status
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from dependencies import get_actor_service
 from models.actor import Actor
-from services.actor_service import ActorService
+from services import actor_service
 
 BASE_DIR = Path(__file__).parent
 
@@ -41,11 +40,7 @@ def find_actor(actors: list[Actor], actor_id: int) -> Actor | None:
 
 
 @app.get("/")
-def index(
-    request: Request,
-    actor_service: Annotated[ActorService, Depends(get_actor_service)],
-    selected: int | None = None,
-):
+def index(request: Request, selected: int | None = None):
     actors = actor_service.get_actors()
 
     selected_actor = None
@@ -62,7 +57,6 @@ def index(
 @app.post("/actors/{actor_id}")
 def save(
     actor_id: int,
-    actor_service: Annotated[ActorService, Depends(get_actor_service)],
     first_name: Annotated[str, Form()] = "",
     last_name: Annotated[str, Form()] = "",
     country_code: Annotated[str, Form()] = "",

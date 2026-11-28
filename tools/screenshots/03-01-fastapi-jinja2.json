@@ -38,12 +38,5 @@
         "path": "/min-max/minimum?x=abc&y=-1.5&z=1.5&w=2&t=-0.7",
         "width": 850, "height": 280,
         "element": "article", "frame": true
-    },
-    {
-        "file": "fastapi-htmx-search.png",
-        "sample": "04-python-fastapi-actors/14-actors-htmx-search",
-        "path": "/dashboard",
-        "steps": [{"fill": "#search-box", "value": "tom"}, {"wait": 1200}],
-        "width": 700, "height": 520
     }
 ]

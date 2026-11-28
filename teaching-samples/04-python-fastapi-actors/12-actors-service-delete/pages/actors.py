@@ -1,20 +1,16 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Form, Request, status
+from fastapi import APIRouter, Form, Request, status
 from fastapi.responses import RedirectResponse
 
-from dependencies import get_actor_service
-from services.actor_service import ActorService
+from services import actor_service
 from templating import templates
 
 router = APIRouter()
 
 
 @router.get("/actors")
-def show(
-    request: Request,
-    actor_service: Annotated[ActorService, Depends(get_actor_service)],
-):
+def show(request: Request):
     actors = actor_service.get_actors()
 
     return templates.TemplateResponse(request, "actors.html", {"actors": actors})
@@ -22,7 +18,6 @@ def show(
 
 @router.post("/actors")
 def add(
-    actor_service: Annotated[ActorService, Depends(get_actor_service)],
     first_name: Annotated[str, Form()] = "",
     last_name: Annotated[str, Form()] = "",
     country: Annotated[str, Form()] = "",
@@ -33,7 +28,7 @@ def add(
 
 
 @router.post("/actors/reload")
-def reload(actor_service: Annotated[ActorService, Depends(get_actor_service)]):
+def reload():
     """Reads the actors from the file again: all the changes made so far are forgotten."""
     actor_service.get_actors(reload=True)
 
@@ -41,10 +36,7 @@ def reload(actor_service: Annotated[ActorService, Depends(get_actor_service)]):
 
 
 @router.post("/actors/{actor_id}/delete")
-def delete(
-    actor_id: int,
-    actor_service: Annotated[ActorService, Depends(get_actor_service)],
-):
+def delete(actor_id: int):
     """
     An HTML form can send only GET and POST requests,
     so the request for deleting is a POST to an address that ends with /delete.

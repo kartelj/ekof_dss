@@ -4,6 +4,7 @@ Reading data: the weather forecasts are read from a file in the JSON format.
 
 import datetime
 import json
+from dataclasses import dataclass
 
 from fastapi import APIRouter, Request
 
@@ -12,16 +13,14 @@ from templating import BASE_DIR, templates
 router = APIRouter()
 
 
+@dataclass
 class WeatherForecast:
-    def __init__(self, date: datetime.date, temperature_c: int, summary: str):
-        self.date = date
-        self.temperature_c = temperature_c
-        self.summary = summary
+    """The forecast for one day."""
 
-    @property
-    def temperature_f(self) -> int:
-        """A property is used like a variable (forecast.temperature_f), but its value is calculated."""
-        return 32 + round(self.temperature_c * 9 / 5)
+    date: datetime.date
+    temperature_c: int
+    temperature_f: int
+    summary: str
 
 
 @router.get("/fetch-data")
@@ -34,6 +33,7 @@ def show(request: Request):
         forecast = WeatherForecast(
             date=datetime.date.fromisoformat(item["date"]),
             temperature_c=item["temperature_c"],
+            temperature_f=32 + round(item["temperature_c"] * 9 / 5),  # from Celsius to Fahrenheit
             summary=item["summary"],
         )
         forecasts.append(forecast)

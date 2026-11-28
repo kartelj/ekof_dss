@@ -354,7 +354,7 @@ connection.close()
 - `connect` gives a **connection**. `execute` sends one statement to the DBMS and gives a **cursor**: the result, from which the rows are fetched. `fetchone()` gives the next row, or `None`.
 - Without `row_factory` a row is a plain tuple, and a value is reached by its position: `row[2]`.
 
-Sample: `05-python-db-sqlite/01-sqlite-with-sql` - the same calls, in the class `SqliteService`
+Sample: `05-python-db-sqlite/01-sqlite-with-sql` - the same calls, in the functions of `sqlite_service.py`
 
 Note:
 Run main.py of the sample two times first: every run adds one Franco Nero. The file actors.db appears in the folder of the sample.
@@ -368,13 +368,13 @@ close() ends the work with the database. After it the connection cannot be used.
 ## Parameters and commit
 
 ```python
-    def insert_data(self, first_name: str, last_name: str) -> int:
-        cursor = self._connection.execute(
-            "INSERT INTO actor (first_name, last_name) VALUES (?, ?)",
-            (first_name, last_name),
-        )
-        self._connection.commit()  # without commit the change would be lost
-        return cursor.lastrowid
+def insert_data(connection: sqlite3.Connection, first_name: str, last_name: str) -> int:
+    cursor = connection.execute(
+        "INSERT INTO actor (first_name, last_name) VALUES (?, ?)",
+        (first_name, last_name),
+    )
+    connection.commit()  # without commit the change would be lost
+    return cursor.lastrowid
 ```
 
 - Each `?` is a **parameter**: a place for one value. The values are sent apart from the text, as a tuple, in the order of the question marks.

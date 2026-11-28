@@ -2,8 +2,9 @@
 Step 9: a service for messages.
 
 The application now tells what it is doing. Messages are collected by a second
-service, MessagingService, which is used by the pages and by the actor service.
-The component AppMessages shows the messages at the bottom of the page.
+service, the module services/messaging_service.py, which is used by the pages and
+by the actor service. The component AppMessages shows the messages at the bottom
+of the page, and every message is also written to the terminal.
 
 Start it with      python main.py
 and then open      http://localhost:8000
@@ -14,15 +15,13 @@ from pathlib import Path
 from typing import Annotated
 
 import uvicorn
-from fastapi import Depends, FastAPI, Form, HTTPException, Request, status
+from fastapi import FastAPI, Form, HTTPException, Request, status
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from dependencies import get_actor_service, get_messaging_service
 from models.actor import Actor
-from services.actor_service import ActorService
-from services.messaging_service import MessagingService
+from services import actor_service, messaging_service
 
 BASE_DIR = Path(__file__).parent
 
@@ -31,7 +30,7 @@ app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
 
 # a value placed here can be used in every template (the component AppMessages needs it)
-templates.env.globals["messaging_service"] = get_messaging_service()
+templates.env.globals["messaging_service"] = messaging_service
 
 title = "Vanity Fair"
 
@@ -45,12 +44,7 @@ def find_actor(actors: list[Actor], actor_id: int) -> Actor | None:
 
 
 @app.get("/")
-def index(
-    request: Request,
-    actor_service: Annotated[ActorService, Depends(get_actor_service)],
-    messaging_service: Annotated[MessagingService, Depends(get_messaging_service)],
-    selected: int | None = None,
-):
+def index(request: Request, selected: int | None = None):
     actors = actor_service.get_actors()
 
     selected_actor = None
@@ -71,7 +65,6 @@ def index(
 @app.post("/actors/{actor_id}")
 def save(
     actor_id: int,
-    actor_service: Annotated[ActorService, Depends(get_actor_service)],
     first_name: Annotated[str, Form()] = "",
     last_name: Annotated[str, Form()] = "",
     country_code: Annotated[str, Form()] = "",
@@ -90,10 +83,7 @@ def save(
 
 
 @app.post("/messages/clear")
-def clear_messages(
-    request: Request,
-    messaging_service: Annotated[MessagingService, Depends(get_messaging_service)],
-):
+def clear_messages(request: Request):
     messaging_service.clear()
 
     # back to the page on which the button was pressed (the browser sends its address)

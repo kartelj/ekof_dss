@@ -83,7 +83,7 @@ procedural and object-oriented programming - shown through the pages of one samp
 
 ### 04 - One application, step by step
 
-*Vanity Fair*, a list of actors, built in 14 small steps: from an empty application to pages with navigation,
+*Vanity Fair*, a list of actors, built in 13 small steps: from an empty application to pages with navigation,
 components, services, adding, deleting and searching. Every step is a complete application.
 The lectures of module 03 explain the ideas that the steps use.
 
@@ -162,7 +162,7 @@ The lectures, the samples and the exercises of the course are its main material.
   Al Sweigart: [Automate the Boring Stuff with Python](https://automatetheboringstuff.com/) (a whole book, free to read online),
   [Python in Visual Studio Code](https://code.visualstudio.com/docs/python/python-tutorial)
 - Web applications and services: [FastAPI tutorial](https://fastapi.tiangolo.com/tutorial/),
-  [Jinja templates](https://jinja.palletsprojects.com/en/stable/templates/), [htmx](https://htmx.org/docs/),
+  [Jinja templates](https://jinja.palletsprojects.com/en/stable/templates/),
   [SQLModel](https://sqlmodel.tiangolo.com/)
 - Databases: [SQLite](https://www.sqlite.org/docs.html)
 - REST, from its source: Roy Fielding,

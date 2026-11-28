@@ -1,19 +1,13 @@
-from typing import Annotated
-
-from fastapi import APIRouter, Depends, Request, status
+from fastapi import APIRouter, Request, status
 from fastapi.responses import RedirectResponse
 
-from dependencies import get_messaging_service
-from services.messaging_service import MessagingService
+from services import messaging_service
 
 router = APIRouter()
 
 
 @router.post("/messages/clear")
-def clear_messages(
-    request: Request,
-    messaging_service: Annotated[MessagingService, Depends(get_messaging_service)],
-):
+def clear_messages(request: Request):
     messaging_service.clear()
 
     # back to the page on which the button was pressed (the browser sends its address)

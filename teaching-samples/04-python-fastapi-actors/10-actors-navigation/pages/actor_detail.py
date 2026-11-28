@@ -1,13 +1,11 @@
 import datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Form, HTTPException, Request, status
+from fastapi import APIRouter, Form, HTTPException, Request, status
 from fastapi.responses import RedirectResponse
 
-from dependencies import get_actor_service, get_messaging_service
 from models.actor import Actor
-from services.actor_service import ActorService
-from services.messaging_service import MessagingService
+from services import actor_service, messaging_service
 from templating import templates
 
 router = APIRouter()
@@ -22,12 +20,7 @@ def find_actor(actors: list[Actor], actor_id: int) -> Actor:
 
 
 @router.get("/actordetail/{actor_id}")
-def show(
-    request: Request,
-    actor_id: int,
-    actor_service: Annotated[ActorService, Depends(get_actor_service)],
-    messaging_service: Annotated[MessagingService, Depends(get_messaging_service)],
-):
+def show(request: Request, actor_id: int):
     """The parameter actor_id gets its value from the path of the address: /actordetail/3"""
     selected_actor = find_actor(actor_service.get_actors(), actor_id)
 
@@ -41,7 +34,6 @@ def show(
 @router.post("/actordetail/{actor_id}")
 def save(
     actor_id: int,
-    actor_service: Annotated[ActorService, Depends(get_actor_service)],
     first_name: Annotated[str, Form()] = "",
     last_name: Annotated[str, Form()] = "",
     country_code: Annotated[str, Form()] = "",
