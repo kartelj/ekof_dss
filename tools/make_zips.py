@@ -5,9 +5,8 @@ Makes the downloads of the course: one ZIP archive for every folder of teaching-
     python tools/make_zips.py --check    only checks that the archives hold the current files
 
 A student downloads the archive of a module from the course page, unzips it, and works in that one
-folder: the archive holds the files of the samples, requirements.txt and, for the Supabase samples,
-.env.example. The files are at the top of the archive, so unzipping it - on Windows and on macOS -
-makes one folder with the name of the archive.
+folder: the archive holds the files of the samples and requirements.txt. The files are at the top of the
+archive, so unzipping it - on Windows and on macOS - makes one folder with the name of the archive.
 
 requirements.txt is made from the imports of the samples: it names only the packages that they use,
 without versions - pip then installs the newest versions that work with the Python of the student.
@@ -42,11 +41,8 @@ PACKAGES = {
     "fastapi.templating": ("jinja2", "HTML templates"),
     "httpx2": ("httpx2", "HTTP client: calling RESTful services from Python"),
     "sqlmodel": ("sqlmodel", "working with a relational database through Python classes"),
-    "supabase": ("supabase", "client for the Supabase cloud database"),
-    "dotenv": ("python-dotenv", "reading settings from the .env file"),
     "pydantic": None,  # comes with fastapi and sqlmodel
     "sqlalchemy": None,  # comes with sqlmodel
-    "postgrest": None,  # comes with supabase
 }
 FORMS = ("python-multipart", "reading the data of HTML forms")  # FastAPI needs it for Form() and request.form()
 
@@ -111,8 +107,6 @@ def contents(folder: Path) -> dict[str, bytes]:
     packages = requirements(folder)
     if packages:  # the programs of module 02 need none
         files["requirements.txt"] = packages.encode("utf-8")
-    if "supabase" in folder.name:
-        files[".env.example"] = (ROOT / ".env.example").read_bytes()
     return files
 
 

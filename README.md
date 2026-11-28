@@ -18,7 +18,7 @@ The structure of the course is the same, with one addition: a short introduction
 | Interactive pages | Blazor (code runs in the browser) | FastAPI + Jinja2 templates (code runs on the server) |
 | RESTful services | ASP.NET Web API | FastAPI |
 | Working with the database | Entity Framework | SQLModel |
-| Database | SQL Server, Supabase | SQLite, Supabase (PostgreSQL) |
+| Database | SQL Server, Supabase | SQLite |
 
 ## What is in this repository
 
@@ -27,13 +27,13 @@ The structure of the course is the same, with one addition: a short introduction
 | Web | `01-01-client-server-web`, `01-02-html`, `01-03-css`, `01-04-bootstrap` | `01-html-css-bootstrap` |
 | Introduction to Python | `02-01-python-intro` | `02-python-intro` |
 | Web applications in Python | `03-01-fastapi-jinja2`, `03-02-python-procedural`, `03-03-python-oop` | `03-python-fastapi`, `04-python-fastapi-actors` |
-| Databases | `05-01-relational-model`, `05-02-sql`, `05-03-sqlite-postgresql` | `05-python-db-sqlite`, `05-python-db-supabase` |
-| RESTful services | `06-01-restful-api`, `06-02-fastapi-rest` | `06-python-rest-sqlite`, `06-python-rest-supabase` |
-| The complete system | | `07-python-fastapi-rest-sqlite`, `07-python-fastapi-rest-supabase` |
+| Databases | `05-01-relational-model`, `05-02-sql`, `05-03-sqlite` | `05-python-db-sqlite` |
+| RESTful services | `06-01-restful-api`, `06-02-fastapi-rest` | `06-python-rest-sqlite` |
+| The complete system | | `07-python-fastapi-rest-sqlite` |
 
 Other files: `index.md` is the home page of the course, `downloads/` holds one ZIP archive of the samples
 for every module, `exercises/` the solutions of the assignments, `requirements.txt` lists the Python
-packages, `.env.example` shows the settings of the Supabase samples, `tests/smoke_test.py`
+packages, `tests/smoke_test.py`
 checks that all the samples work, `tools/make_zips.py` makes the archives of `downloads/`,
 and `tools/take_screenshots.py` takes the screenshots of the lectures.
 
@@ -97,13 +97,6 @@ The complete system of module 07 consists of two programs. Start the `rest-servi
 and then, in a second terminal, the `web-app`.
 
 Each module has its own `README.md` with the details.
-
-### The Supabase samples
-
-The folders whose names end with `-supabase` do the same things with a database in the cloud
-([Supabase](https://supabase.com), a service built around PostgreSQL). They need a Supabase project of
-your own: see `teaching-samples/05-python-db-supabase/README.md`. Their archives also hold the file
-`.env.example`. Everything else in the course works without Supabase.
 
 ## The lectures
 

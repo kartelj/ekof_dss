@@ -69,9 +69,7 @@ A data model is the way in which a DBMS organizes the data.
 
 ---
 
-## The DBMSs of this course
-
-Both are relational, and both understand the language SQL.
+## The DBMS of this course
 
 ### SQLite
 
@@ -79,11 +77,11 @@ Both are relational, and both understand the language SQL.
 - It is built into Python: the module `sqlite3`.
 - Sample: `05-python-db-sqlite/database/create_databases.py` creates the databases of this lecture.
 
-### PostgreSQL
+### Other DBMSs
 
-- A database **server**: a separate program, which many clients reach over the network.
-- It has users, passwords and permissions.
-- **Supabase** offers PostgreSQL as a cloud service: the database runs on their computers, and we use it over the internet.
+- PostgreSQL, MySQL, SQL Server and Oracle work as a **server**: a separate program, which many clients reach over the network.
+- They have users, passwords and permissions.
+- The relational model and SQL of these lectures are the same in all of them.
 
 ---
 
@@ -229,7 +227,7 @@ A **foreign key** is a column whose values are primary key values of another tab
 | 3 | De Niro | Robert | 1 | 1943-08-17 |
 
 Note:
-These are the first rows of the actors database, which the RESTful services use later in the course (06-python-rest-sqlite/02-rest-service-actors-db creates it). Almost the same tables, for PostgreSQL, are in 05-python-db-supabase/database/create-tables.sql; there the country of an actor is optional - country_id allows NULL.
+These are the first rows of the actors database, which the RESTful services use later in the course (06-python-rest-sqlite/02-rest-service-actors-db creates it).
 
 ---
 
@@ -668,7 +666,7 @@ Sample: `05-python-db-sqlite/database/VanityFair02/create-views.sql`
 - The **schema** of a database is the description of its structure: tables, columns, keys, views, indexes.
   - In PostgreSQL the word has a second meaning: a named group of objects inside a database. The default one is called `public`, so the full name of a table is, for example, `public.country`.
 
-Sample: `05-python-db-supabase/database/create-tables.sql`
+Sample: `05-python-db-sqlite/database/VanityFair02/create-tables.sql`
 
 ---
 
@@ -732,7 +730,7 @@ actor_id  name                movie_id  actor_id
 
 ## Summary
 
-- A **DBMS** stores the data permanently, guards their integrity and serves many users at once. We use SQLite and PostgreSQL.
+- A **DBMS** stores the data permanently, guards their integrity and serves many users at once. We use SQLite.
 - In the **relational model** the data are in tables: rows, columns with types, atomic values, NULL for a missing value.
 - A **primary key** identifies a row. A **foreign key** refers to a row of another table, and the DBMS guards **referential integrity**.
 - The **E-R model** describes entities and relationships: one-to-one, one-to-many, many-to-many; optional or mandatory.

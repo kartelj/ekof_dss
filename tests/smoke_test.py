@@ -15,10 +15,6 @@ exercises) are checked as well:
 the programs run with the answers a user would type, the SQL scripts run on a
 course database, and the applications are requested like the samples.
 
-The Supabase samples are tested only if SUPABASE_URL and SUPABASE_SECRET_KEY are
-set (in the environment or in the file .env) - be aware that they add rows to
-the tables of that project.
-
 Run it after changing the samples, or after upgrading the packages in requirements.txt.
 """
 
@@ -57,16 +53,6 @@ if failures:
     raise SystemExit("; ".join(failures))
 print(f"{len(paths)} addresses")
 """
-
-
-def load_dotenv_file() -> None:
-    """Reads the file .env of the repository (if there is one) into the environment."""
-    env_file = ROOT / ".env"
-    if env_file.exists():
-        for line in env_file.read_text(encoding="utf-8").splitlines():
-            if "=" in line and not line.strip().startswith("#"):
-                name, value = line.split("=", 1)
-                os.environ.setdefault(name.strip(), value.strip())
 
 
 def free_port() -> int:
@@ -111,8 +97,6 @@ def start_service(folder: Path, port: int) -> subprocess.Popen:
 
 
 def main() -> int:
-    load_dotenv_file()
-    has_supabase = bool(os.environ.get("SUPABASE_URL") and os.environ.get("SUPABASE_SECRET_KEY"))
     results = []  # (name of the sample, "ok" / "FAILED" / "skipped", details)
 
     with tempfile.TemporaryDirectory() as temporary:
@@ -153,26 +137,11 @@ def main() -> int:
             ok, details = run(path.parent, [path.name])
             results.append((script, "ok" if ok else "FAILED", "" if ok else details))
 
-        for script in [
-            "05-python-db-supabase/01-supabase-with-request/main.py",
-            "05-python-db-supabase/02-supabase-with-model/main.py",
-        ]:
-            if has_supabase:
-                path = samples / script
-                ok, details = run(path.parent, [path.name])
-                results.append((script, "ok" if ok else "FAILED", "" if ok else details))
-            else:
-                results.append((script, "skipped", "Supabase is not configured"))
-
         # --- web applications and RESTful services: every folder with a main.py that creates a FastAPI application
         applications = sorted(
             p.parent for p in samples.rglob("main.py") if "FastAPI(" in p.read_text(encoding="utf-8")
         )
         for folder in applications:
-            if "supabase" in str(folder.relative_to(samples)) and folder.name != "01-rest-service-new" and not has_supabase:
-                results.append((str(folder.relative_to(samples)), "skipped", "Supabase is not configured"))
-                continue
-
             if folder.name == "web-app":
                 # a web application of the complete system needs its RESTful service
                 port = free_port()
@@ -190,13 +159,13 @@ def main() -> int:
         # --- the solutions of the assignments: programs, with the answers they ask for
         # (the film catalogue works next to the database VanityFair02, as its README says)
         vanity_fair_02_folder = samples / "05-python-db-sqlite/database/VanityFair02"
-        shutil.copy(exercises / "05-03-sqlite-postgresql/film_catalogue.py", vanity_fair_02_folder)
+        shutil.copy(exercises / "05-03-sqlite/film_catalogue.py", vanity_fair_02_folder)
         for script, path, typed in [
             ("02-01-python-intro/exam_results.py", exercises / "02-01-python-intro/exam_results.py",
              "Ana\n93\nMarko\nabc\n47\nIvana\n78\n\n"),
             ("03-02-python-procedural/report.py", exercises / "03-02-python-procedural/report.py", ""),
             ("03-03-python-oop/cinema.py", exercises / "03-03-python-oop/cinema.py", ""),
-            ("05-03-sqlite-postgresql/film_catalogue.py", vanity_fair_02_folder / "film_catalogue.py", "l\nq\n"),
+            ("05-03-sqlite/film_catalogue.py", vanity_fair_02_folder / "film_catalogue.py", "l\nq\n"),
         ]:
             ok, details = run(path.parent, [path.name], typed=typed)
             results.append((f"exercises/{script}", "ok" if ok else "FAILED", "" if ok else details))

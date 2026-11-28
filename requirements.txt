@@ -13,5 +13,3 @@ jinja2             # HTML templates
 python-multipart   # reading the data of HTML forms
 httpx2             # HTTP client: calling RESTful services from Python
 sqlmodel           # working with a relational database through Python classes
-supabase           # client for the Supabase cloud database
-python-dotenv      # reading settings from the .env file

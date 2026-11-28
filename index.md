@@ -38,9 +38,9 @@ After the course, students are able to
 | 02 | Introduction to Python | 1 | [02-python-intro](teaching-samples/02-python-intro/) | [02-python-intro.zip](https://kartelj.github.io/ekof_dss/downloads/02-python-intro.zip) |
 | 03 | Web applications with FastAPI, and the Python language in detail | 3 | [03-python-fastapi](teaching-samples/03-python-fastapi/) | [03-python-fastapi.zip](https://kartelj.github.io/ekof_dss/downloads/03-python-fastapi.zip) |
 | 04 | One application, built step by step | - | [04-python-fastapi-actors](teaching-samples/04-python-fastapi-actors/) | [04-python-fastapi-actors.zip](https://kartelj.github.io/ekof_dss/downloads/04-python-fastapi-actors.zip) |
-| 05 | Databases: the relational model, SQL, SQLite and PostgreSQL | 3 | [05-python-db-sqlite](teaching-samples/05-python-db-sqlite/), [05-python-db-supabase](teaching-samples/05-python-db-supabase/) | [05-python-db-sqlite.zip](https://kartelj.github.io/ekof_dss/downloads/05-python-db-sqlite.zip), [05-python-db-supabase.zip](https://kartelj.github.io/ekof_dss/downloads/05-python-db-supabase.zip) |
-| 06 | RESTful services | 2 | [06-python-rest-sqlite](teaching-samples/06-python-rest-sqlite/), [06-python-rest-supabase](teaching-samples/06-python-rest-supabase/) | [06-python-rest-sqlite.zip](https://kartelj.github.io/ekof_dss/downloads/06-python-rest-sqlite.zip), [06-python-rest-supabase.zip](https://kartelj.github.io/ekof_dss/downloads/06-python-rest-supabase.zip) |
-| 07 | The complete system: web application + RESTful service + database | - | [07-python-fastapi-rest-sqlite](teaching-samples/07-python-fastapi-rest-sqlite/), [07-python-fastapi-rest-supabase](teaching-samples/07-python-fastapi-rest-supabase/) | [07-python-fastapi-rest-sqlite.zip](https://kartelj.github.io/ekof_dss/downloads/07-python-fastapi-rest-sqlite.zip), [07-python-fastapi-rest-supabase.zip](https://kartelj.github.io/ekof_dss/downloads/07-python-fastapi-rest-supabase.zip) |
+| 05 | Databases: the relational model, SQL, SQLite | 3 | [05-python-db-sqlite](teaching-samples/05-python-db-sqlite/) | [05-python-db-sqlite.zip](https://kartelj.github.io/ekof_dss/downloads/05-python-db-sqlite.zip) |
+| 06 | RESTful services | 2 | [06-python-rest-sqlite](teaching-samples/06-python-rest-sqlite/) | [06-python-rest-sqlite.zip](https://kartelj.github.io/ekof_dss/downloads/06-python-rest-sqlite.zip) |
+| 07 | The complete system: web application + RESTful service + database | - | [07-python-fastapi-rest-sqlite](teaching-samples/07-python-fastapi-rest-sqlite/) | [07-python-fastapi-rest-sqlite.zip](https://kartelj.github.io/ekof_dss/downloads/07-python-fastapi-rest-sqlite.zip) |
 
 **Download** the archive of a module when the module starts: unzipped, it is one folder with everything that the
 module needs - its samples and the list of the packages that they use. The column *Samples* shows the same files
@@ -92,15 +92,14 @@ The lectures of module 03 explain the ideas that the steps use.
 ### 05 - Databases
 
 Why applications keep their data in a database, how the data is organized into tables, the language SQL,
-and two database systems: SQLite (a file on our computer) and PostgreSQL (a server - here in the cloud, as Supabase).
+and the database system SQLite - a whole database in one file on our computer, used from Python.
 
 - Lectures:
   [Introduction to databases and the relational model](presentations/05-01-relational-model.md) ·
   [Introduction to SQL](presentations/05-02-sql.md) ·
-  [SQLite and PostgreSQL](presentations/05-03-sqlite-postgresql.md)
+  [SQLite and Python](presentations/05-03-sqlite.md)
 - Samples: [05-python-db-sqlite](teaching-samples/05-python-db-sqlite/) - the SQL scripts of the lectures, and
-  Python programs that use a database; [05-python-db-supabase](teaching-samples/05-python-db-supabase/) - the same
-  with a database in the cloud; download: [05-python-db-sqlite.zip](https://kartelj.github.io/ekof_dss/downloads/05-python-db-sqlite.zip), [05-python-db-supabase.zip](https://kartelj.github.io/ekof_dss/downloads/05-python-db-supabase.zip)
+  Python programs that use a database; download: [05-python-db-sqlite.zip](https://kartelj.github.io/ekof_dss/downloads/05-python-db-sqlite.zip)
 
 ### 06 - RESTful services
 
@@ -110,9 +109,7 @@ FastAPI and SQLModel, with its data in a database.
 - Lectures:
   [Introduction to REST APIs](presentations/06-01-restful-api.md) ·
   [RESTful services with FastAPI](presentations/06-02-fastapi-rest.md)
-- Samples: [06-python-rest-sqlite](teaching-samples/06-python-rest-sqlite/),
-  [06-python-rest-supabase](teaching-samples/06-python-rest-supabase/); download: [06-python-rest-sqlite.zip](https://kartelj.github.io/ekof_dss/downloads/06-python-rest-sqlite.zip),
-  [06-python-rest-supabase.zip](https://kartelj.github.io/ekof_dss/downloads/06-python-rest-supabase.zip)
+- Samples: [06-python-rest-sqlite](teaching-samples/06-python-rest-sqlite/); download: [06-python-rest-sqlite.zip](https://kartelj.github.io/ekof_dss/downloads/06-python-rest-sqlite.zip)
 
 ### 07 - The complete system
 
@@ -120,9 +117,8 @@ Everything together: the browser talks to the web application of module 04, the 
 from the RESTful service of module 06, and only the service talks to the database.
 The second half of the lecture [RESTful services with FastAPI](presentations/06-02-fastapi-rest.md) explains it.
 
-- Samples: [07-python-fastapi-rest-sqlite](teaching-samples/07-python-fastapi-rest-sqlite/),
-  [07-python-fastapi-rest-supabase](teaching-samples/07-python-fastapi-rest-supabase/); download:
-  [07-python-fastapi-rest-sqlite.zip](https://kartelj.github.io/ekof_dss/downloads/07-python-fastapi-rest-sqlite.zip), [07-python-fastapi-rest-supabase.zip](https://kartelj.github.io/ekof_dss/downloads/07-python-fastapi-rest-supabase.zip)
+- Samples: [07-python-fastapi-rest-sqlite](teaching-samples/07-python-fastapi-rest-sqlite/); download:
+  [07-python-fastapi-rest-sqlite.zip](https://kartelj.github.io/ekof_dss/downloads/07-python-fastapi-rest-sqlite.zip)
 
 ## How the course is passed
 
@@ -168,8 +164,7 @@ The lectures, the samples and the exercises of the course are its main material.
 - Web applications and services: [FastAPI tutorial](https://fastapi.tiangolo.com/tutorial/),
   [Jinja templates](https://jinja.palletsprojects.com/en/stable/templates/), [htmx](https://htmx.org/docs/),
   [SQLModel](https://sqlmodel.tiangolo.com/)
-- Databases: [SQLite](https://www.sqlite.org/docs.html), [PostgreSQL](https://www.postgresql.org/docs/),
-  [Supabase](https://supabase.com/docs)
+- Databases: [SQLite](https://www.sqlite.org/docs.html)
 - REST, from its source: Roy Fielding,
   [Representational State Transfer](https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm)
   (chapter 5 of his dissertation, 2000) - for the curious
@@ -198,9 +193,6 @@ slides, `F` for full screen, `S` for the speaker notes.
 has shown so far (the slides with a green title; the button *Solution* shows a solution, on GitHub it is a section
 that opens with a click), and every lecture ends with a larger assignment. The solutions of the assignments are in
 the folder [exercises](exercises/).
-
-**The Supabase samples** (the folders whose names end with `-supabase`) need a free Supabase project of your own -
-see [05-python-db-supabase](teaching-samples/05-python-db-supabase/). Everything else works without it.
 
 ## About
 

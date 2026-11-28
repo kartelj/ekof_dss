@@ -20,7 +20,7 @@ the task in brief, how to open or run the solution, and the expected results.
 | [Python: object-oriented programming](../presentations/03-03-python-oop.md) | The cinema | [03-03-python-oop](03-03-python-oop/) |
 | [Introduction to databases and the relational model](../presentations/05-01-relational-model.md) | The loans of a library | [05-01-relational-model](05-01-relational-model/) |
 | [Introduction to SQL](../presentations/05-02-sql.md) | A cinema programme | [05-02-sql](05-02-sql/) |
-| [SQLite and PostgreSQL](../presentations/05-03-sqlite-postgresql.md) | A film catalogue | [05-03-sqlite-postgresql](05-03-sqlite-postgresql/) |
+| [SQLite and Python](../presentations/05-03-sqlite.md) | A film catalogue | [05-03-sqlite](05-03-sqlite/) |
 | [Introduction to REST APIs](../presentations/06-01-restful-api.md) | The API of the films | [06-01-restful-api](06-01-restful-api/) |
 | [RESTful services with FastAPI](../presentations/06-02-fastapi-rest.md) | A service for films | [06-02-fastapi-rest](06-02-fastapi-rest/) |
 

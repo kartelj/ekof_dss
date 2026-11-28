@@ -1,6 +1,6 @@
 # Assignment: a film catalogue - a solution
 
-The assignment at the end of the lecture [SQLite and PostgreSQL](../../presentations/05-03-sqlite-postgresql.md):
+The assignment at the end of the lecture [SQLite and Python](../../presentations/05-03-sqlite.md):
 a program for the terminal that lists, searches, adds and deletes the films of VanityFair02 - like the shopping
 list of the introduction to Python, but with the data in a database.
 

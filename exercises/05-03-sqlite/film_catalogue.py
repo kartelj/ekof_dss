@@ -1,5 +1,5 @@
 """
-Assignment of the lecture "SQLite and PostgreSQL": a catalogue of the films of VanityFair02,
+Assignment of the lecture "SQLite and Python": a catalogue of the films of VanityFair02,
 a program for the terminal.
 
     python film_catalogue.py
