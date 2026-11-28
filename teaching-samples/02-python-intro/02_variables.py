@@ -26,3 +26,7 @@ print(17 // 5)          # integer division: the whole part
 print(17 % 5)           # the remainder of the integer division
 print(2 ** 10)          # power
 print((17 - 5) * 2)     # parentheses change the order
+
+count = 3
+count += 2              # a shorter way to write count = count + 2
+print(count)            # 5

@@ -1,7 +1,7 @@
 """
 From JSON to objects: the weather forecasts of a file become objects of a data class.
 
-    python 14_from_json.py
+    python 17_from_json.py
 """
 
 import datetime

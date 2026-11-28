@@ -26,7 +26,7 @@ RESTful service. The technologies are:
 | Part of the course | Lectures (`presentations/`) | Samples (`teaching-samples/`) |
 |---|---|---|
 | Web | `01-01-client-server-web`, `01-02-html`, `01-03-css`, `01-04-bootstrap` | `01-html-css-bootstrap` |
-| Python | `02-01-python-intro`, `02-02-python-procedural` | `02-python-intro`, `02-python-procedural` |
+| Python | `02-01-python-intro` | `02-python-intro` |
 | Web applications in Python | `03-01-fastapi-jinja2` | `03-python-fastapi`, `04-python-fastapi-actors` |
 | Databases | `05-01-relational-model`, `05-02-sql`, `05-03-sqlite` | `05-python-db-sqlite` |
 | The complete system | | `06-python-fastapi-sqlite` |
@@ -83,7 +83,6 @@ While a program is running, it restarts by itself whenever you change and save o
 |---|---|---|
 | `01-html-css-bootstrap` | static pages: HTML, CSS and Bootstrap samples | `localhost:8000` |
 | `02-python-intro` | small programs, started by name: `python 01_hello.py` | (programs for the terminal) |
-| `02-python-procedural` | small programs, started by name: `python 06_loops.py` | (programs for the terminal) |
 | `03-python-fastapi` | Python, shown through the pages of a small web application | `localhost:8000` |
 | `04-python-fastapi-actors/01...13` | one web application, built in 13 steps | `localhost:8000` |
 | `05-python-db-sqlite` | SQL scripts, and Python programs that use a database | (programs for the terminal) |

@@ -1,7 +1,7 @@
 """
 Local and global variables: a counter that is kept between the calls of the functions.
 
-    python 08_global.py
+    python 12_global.py
 
 The commands: i increases the counter, s shows it, q ends the program.
 """

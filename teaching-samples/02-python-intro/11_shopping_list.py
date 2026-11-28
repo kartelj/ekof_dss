@@ -1,7 +1,7 @@
 """
 A complete small program: a shopping list with prices.
 
-It uses everything from the lecture: variables, input, if, loops, a list of dictionaries,
+It uses the first part of the lecture: variables, input, if, loops, a list of dictionaries,
 functions and catching an error.
 
     python 11_shopping_list.py

@@ -107,7 +107,7 @@ Sample: `04-python-fastapi-actors/02-actors-display/main.py` (shortened)
 
 Note:
 Left out: the import of uvicorn, the line that mounts the static files, and the two lines at the end that start the server.
-The students do not have to understand every line now. The language itself was shown in the two lectures of module 02; this lecture adds the web application around it.
+The students do not have to understand every line now. The language itself was shown in the lecture of module 02 (Introduction to Python); this lecture adds the web application around it.
 
 ---
 
@@ -235,7 +235,7 @@ Typical mistakes: the folder templates is not next to main.py (the page answers 
 Sample: `04-python-fastapi-actors/03-actors-model`
 
 Note:
-Data classes are the last part of the lecture on procedural programming.
+Data classes are the last part of the lecture Introduction to Python (16_data_classes.py of 02-python-intro).
 The template of the sample is templates/components/actors.html; the data class Actor is in models/actor.py.
 Not every wrong name is silently empty. A wrong attribute after the dot shows nothing. A wrong name before a dot or inside an expression, a wrong filter and a wrong name of a component stop the page with the error 500: the terminal says UndefinedError, or "No filter named ...".
 
@@ -816,7 +816,7 @@ Sample: `03-python-fastapi/pages/incrementer.py`
 Note:
 Demonstration: open the page in two different browsers - both show and change the same number.
 With reload=True every saved change of a .py file restarts the program, and the counter is 42 again.
-Global variables and the word global were explained in the lecture on procedural programming (08_global.py).
+Global variables and the word global were explained in the lecture Introduction to Python (12_global.py of 02-python-intro).
 
 ---
 
@@ -972,7 +972,7 @@ Samples: `04-python-fastapi-actors/08-actors-service-data`, `10-actors-navigatio
 
 Note:
 The service first appears in step 08; there the function is index, in main.py. The code of the slide is from step 10, shortened: services/actor_service.py and pages/actors.py.
-The statement global is explained in the lecture on procedural programming: the function assigns to a variable of the module.
+The statement global is explained in the lecture Introduction to Python: the function assigns to a variable of the module.
 In this module the actors come from a file. At the end of the course they come from a database: the functions of actor_service.py are written anew, and the pages stay almost as they are. A page that only reads the actors, such as the dashboard, does not change at all.
 Step 09 adds a second service, services/messaging_service.py, which is used by the pages and by the actor service.
 

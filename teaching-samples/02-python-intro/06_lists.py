@@ -23,3 +23,7 @@ print("Average:", total / len(prices))
 print(sum(prices), min(prices), max(prices))
 print(sorted(prices))   # a new, sorted list; prices stays as it was
 print(899 in prices)    # True: the value is in the list
+
+prices[0] = 1300        # an element gets a new value
+print(prices[1:3])      # a slice, a new list: from index 1 up to 3 - 3 is not included: [899, 2400]
+print(prices[:2])       # the first two elements: [1300, 899]

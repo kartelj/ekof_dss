@@ -10,7 +10,7 @@ Developing Software Solutions
 - **Python** is one of the most widely used programming languages: data analysis, finance, automation, machine learning, web applications.
 - Its programs are short and easy to read. It is free and runs on Windows, macOS and Linux.
 - In this course Python builds the web applications, the services and the databases of the next modules.
-- This lecture: the basics of the language, with small programs that run in the terminal.
+- This lecture: the language, with small programs that run in the terminal. First the basics, then the pieces that the web applications of the next modules need - up to data classes.
 
 Samples: `02-python-intro.zip` from the page of the course - one small program for every topic. Unzip it, and open the folder `02-python-intro` in VS Code.
 
@@ -200,6 +200,7 @@ Sample: `02-python-intro/02_variables.py`
 
 - `*` and `/` are calculated before `+` and `-`. Parentheses change the order: `(17 - 5) * 2` is `24`.
 - `round(3.14159, 2)` gives `3.14`.
+- `count += 2` is a shorter way to write `count = count + 2`. The same works with `-=`, `*=` and `/=`.
 
 Sample: `02-python-intro/02_variables.py`
 
@@ -525,6 +526,7 @@ print(prices)           # [1250, 899, 2400, 650, 1100]
 
 - A **list** keeps several values under one name, in a fixed order. It is written in square brackets.
 - An element is reached by its index. An index that does not exist stops the program: `IndexError`.
+- `prices[0] = 1300` gives an element a new value. A **slice** is a part of a list, as a new list: `prices[1:3]` is `[899, 2400]`, and `prices[:2]` the first two elements - the end is not included, as in `range`.
 
 Sample: `02-python-intro/06_lists.py`
 
@@ -749,6 +751,7 @@ print(shop.price_with_vat(1000))    # 1200.0
 - A **module** is a file with Python code. `import` makes its functions available: `module.function`.
 - The **standard library** comes with Python: `math`, `random`, `datetime`, `json` and many more.
 - Our own file is a module too: `shop.py` holds the functions of a small shop.
+- A folder of modules is a **package**. The web applications keep their modules in such folders: `from pages import incrementer` imports the module `pages/incrementer.py`.
 
 Sample: `02-python-intro/09_modules.py`, `shop.py`
 
@@ -884,7 +887,7 @@ while True:
         print("Unknown command.")
 ```
 
-- A shopping list: everything from this lecture in one program.
+- A shopping list: everything so far in one program.
 - `while True` repeats forever; `break` leaves the loop. `read_price` and `show` are functions written above, in the same file.
 
 Sample: `02-python-intro/11_shopping_list.py`
@@ -913,6 +916,448 @@ Demonstration: add two items, type 12,5 as a price, show the list, type an unkno
 
 ---
 
+## Python for the web applications
+
+The basics are enough for programs like the shopping list. The web applications of the next modules use a few more pieces of the language:
+
+- **global variables**, which keep a value between the calls of the functions;
+- **type hints**, which say the type that a value is meant to have;
+- lists passed to functions, **tables** (lists of lists) and **tuples**;
+- **data classes**: records with named fields, also read from a JSON file.
+
+Samples: `02-python-intro/12_global.py` to `17_from_json.py`, in the order of the slides.
+
+---
+
+## Local and global variables
+
+```python
+vat_rate = 20                         # global: assigned outside of all functions
+
+
+def price_with_vat(price):
+    vat = price * vat_rate / 100      # price and vat are local; vat_rate is only read
+    return price + vat
+
+
+print(price_with_vat(500))            # 600.0
+print(vat_rate)                       # 20
+print(vat)                            # NameError: name 'vat' is not defined
+```
+
+- A variable that is assigned inside a function is **local**, and so are the parameters. It is created when the function is called and disappears when the function returns.
+- A variable that is assigned outside of all functions is **global**. It exists as long as the program runs, and every function of the file can read it.
+- Two functions can use the same local name: each of them has its own variable.
+
+Sample: `02-python-intro/12_global.py`
+
+---
+
+## Local variables live only during the call
+
+![The global variable vat_rate = 20 exists the whole time; the local variables price = 500 and vat = 100.0 exist only during the call price_with_vat(500); after the call they are gone, and print(vat) gives a NameError](images/python-local-global.svg)
+
+- Every call creates its local variables anew, and the return removes them. The global `vat_rate` stays as long as the program runs.
+
+---
+
+## The statement global
+
+```python
+current_count = 42                    # a global variable keeps the state of the program
+
+
+def increment_count():
+    global current_count              # the assignment below changes the global variable
+    current_count = current_count + 1
+
+
+increment_count()
+increment_count()
+print(current_count)                  # 44
+```
+
+- An assignment inside a function creates a local variable - unless the name is declared with `global`. Without that line, this function stops with an `UnboundLocalError`.
+- What has to survive between two calls of the functions is kept in a global variable. The web applications of the next module remember a value between two clicks in the same way.
+
+Sample: `02-python-intro/12_global.py`
+
+Note:
+In 12_global.py the function show_count() only reads current_count, so it needs no global statement; increment_count() assigns to it, so it does. The state is kept in the memory of the running program: it is lost when the program ends. Later in the course the data moves to a database.
+A quiet mistake worth showing: a function reset_count() that sets current_count = 0 without global gives no error, but the count is not reset - the assignment creates a local variable, which disappears when the function returns.
+
+---
+
+## Type hints
+
+```python
+quantity: int = 3                 # a hint: "quantity is meant to be a whole number"
+unit_price: float = 250.0
+
+
+def total_price(unit_price: float, quantity: int) -> float:
+    return unit_price * quantity
+
+
+print(total_price(250.0, 3))      # 750.0
+quantity = "three"                # no error: the hints are not checked
+```
+
+- A **type hint** tells which type we expect: `name: type` for a variable or for a parameter of a function, `-> type` for the result of a function.
+- Python does not check the hints when the program runs. They are documentation for the reader, and editors use them to warn about mistakes.
+- Libraries can read them: a data class takes its fields from the hints (later in this lecture), and FastAPI converts the values of a form by them (module 03).
+
+Sample: `02-python-intro/13_type_hints.py`
+
+Note:
+Two hints of the next samples need a word of explanation: `list[float]` is a list of numbers, and `Actor | None` is an actor or None.
+
+---
+
+## Lists as arguments of functions
+
+```python
+def average(arr: list[float]) -> float:
+    r = 0
+    for x in arr:
+        r += x
+    return r / len(arr)
+
+
+marks = [9.7, 9.4, 9.6, 9.9]
+print(average(marks))                    # 9.65
+print(average([120, 80, 200, 150]))      # 137.5
+```
+
+- A list is passed to a function like any other value; its hint is `list[float]`.
+- The function gets the list itself, not a copy: if it changes an element, the caller sees the change.
+- Python already has `sum()`: `sum(marks) / len(marks)` gives the same. The loop shows what such a function does inside.
+
+Sample: `02-python-intro/14_lists_and_tables.py`
+
+---
+
+## A list of lists: a table
+
+```python
+sales = [
+    [120, 135, 150],        # row 0: the first shop in January, February and March
+    [80, 95, 70],           # row 1: the second shop
+    [200, 210, 190],        # row 2: the third shop
+]
+
+print(sales[1])             # [80, 95, 70]   a whole row
+print(sales[1][2])          # 70             row 1, column 2
+print(len(sales))           # 3              the number of rows
+
+total = 0
+for row in sales:           # a loop inside a loop goes through all the cells
+    for value in row:
+        total += value
+print(total)                # 1250
+```
+
+<div class="columns"><div>
+
+- The elements of a list can be lists themselves. A list of rows is a **table**.
+- Two indexes lead to one cell: first the row, then the column.
+
+</div><div>
+
+![The list sales as a table of 3 rows and 3 columns: sales[1] is the whole row 80, 95, 70, and sales[1][2] is the cell in row 1, column 2 - the value 70](images/python-list-of-lists.svg)
+
+</div></div>
+
+---
+
+<!-- .slide: class="exercise" -->
+## Exercise 8: the totals of a table
+
+Write `totals.py`, which begins with the list `sales` of the previous slide:
+
+1. A function `row_totals(table)` returns a list with the sum of every row: the total of every shop.
+2. A function `column_totals(table)` returns a list with the sum of every column: the total of every month.
+3. Write the number of the best shop, and its total. The shops are numbered from 1.
+
+```text
+[405, 245, 600]
+[400, 440, 410]
+The best shop: 3 (600)
+```
+
+*About 15 minutes.*
+
+<details><summary>Solution</summary>
+
+```python
+def row_totals(table):
+    result = []
+    for row in table:
+        result.append(sum(row))
+    return result
+
+def column_totals(table):
+    result = [0] * len(table[0])        # [0, 0, 0]: one total for every column
+    for row in table:
+        for i in range(len(row)):
+            result[i] += row[i]
+    return result
+
+totals = row_totals(sales)
+print(totals)
+print(column_totals(sales))
+
+best = 0                                # the index of the best shop so far
+for i in range(len(totals)):
+    if totals[i] > totals[best]:
+        best = i
+print(f"The best shop: {best + 1} ({totals[best]})")
+```
+
+</details>
+
+---
+
+## Tuples
+
+```python
+product = ("notebook", 1250.0)             # a tuple: values in parentheses, with commas
+print(product[0])                          # notebook
+name, price = product                      # unpacking: one name for every element
+
+
+def min_max(arr):
+    return min(arr), max(arr)              # two results, given back as one tuple
+
+
+lowest, highest = min_max([24, 48, 96])
+print(lowest, highest)                     # 24 96
+```
+
+- A **tuple** is a sequence like a list, but it is immutable: its elements cannot be replaced, added or removed.
+- It is used for a few values that belong together, and for functions with more than one result.
+- `items()` of a dictionary gives its pairs as tuples (key, value): `for name, price in price_list.items()` unpacks each of them.
+
+Sample: `02-python-intro/15_tuples.py`
+
+---
+
+<!-- .slide: class="exercise" -->
+## Exercise 9: the stock
+
+Write `stock.py`, which begins with a dictionary and a list of tuples (product, quantity):
+
+```python
+stock = {"notebook": 12, "pen": 0, "backpack": 3}
+orders = [("pen", 2), ("notebook", 5), ("ruler", 1), ("backpack", 4)]
+```
+
+Go through the orders and write one line for each. Change the stock only when the order can be fulfilled. At the end, write the dictionary.
+
+```text
+pen: not in stock
+notebook: 5 sold, 7 left
+ruler: unknown product
+backpack: only 3 left
+{'notebook': 7, 'pen': 0, 'backpack': 3}
+```
+
+*About 10 minutes.*
+
+<details><summary>Solution</summary>
+
+```python
+for product, quantity in orders:
+    if product not in stock:
+        print(f"{product}: unknown product")
+    elif stock[product] == 0:
+        print(f"{product}: not in stock")
+    elif quantity > stock[product]:
+        print(f"{product}: only {stock[product]} left")
+    else:
+        stock[product] -= quantity
+        print(f"{product}: {quantity} sold, {stock[product]} left")
+print(stock)
+```
+
+- `for product, quantity in orders` unpacks every tuple. `not in` checks first, so `stock["ruler"]` never gives a `KeyError`.
+
+</details>
+
+---
+
+## Data classes: a record with named fields
+
+```python
+from dataclasses import dataclass
+
+
+@dataclass
+class Actor:
+    first_name: str
+    last_name: str
+    imdb_mark: float = 0.0
+```
+
+- A dictionary accepts any key - and a mistyped key is noticed only later, somewhere else in the program. A **data class** says once which fields every record of one kind has, and of which type.
+- `@dataclass` written above `class Actor:` makes a new type, `Actor`, from the list of fields. By convention its name begins with a capital letter.
+- A field is written like a variable with a type hint. A default value makes the field optional.
+
+Sample: `02-python-intro/16_data_classes.py`
+
+Note:
+A class can hold more than fields - functions of its own (methods), and rules for its values. This course needs only data classes: a class that describes data.
+
+---
+
+## Objects of a data class
+
+```python
+star = Actor("John", "Goodman", 9.7)                                    # in the order of the fields
+other = Actor(last_name="De Niro", first_name="Robert", imdb_mark=9.4)  # by name, in any order
+
+print(other.first_name)                        # Robert    a field is read with a dot ...
+other.imdb_mark = 9.5                          # ... and changed
+print(other)                                   # Actor(first_name='Robert', last_name='De Niro', imdb_mark=9.5)
+print(star == Actor("John", "Goodman", 9.7))   # True      the fields are compared
+```
+
+- `Actor(...)` is called like a function. It makes an **object** of the class: one actor, with its own values.
+- A field of an object is reached with a dot. The templates of the web applications use the same dot: `{{ actor.first_name }}`.
+- A wrong name is an error at once: `Actor(frist_name="Kevin")` gives a `TypeError`, `star.frist_name` an `AttributeError`.
+
+Sample: `02-python-intro/16_data_classes.py`
+
+Note:
+The whole messages: TypeError: Actor.__init__() got an unexpected keyword argument 'frist_name', and AttributeError: 'Actor' object has no attribute 'frist_name'. __init__ is the function that makes a new object; @dataclass writes it for us.
+Arguments given by name (keyword arguments) work in the call of every function: price_with_vat(1000, vat_rate=10).
+
+---
+
+## A list of objects
+
+```python
+film_crew = [
+    Actor("John", "Goodman", 9.7),
+    Actor("Robert", "De Niro", 9.4),
+    Actor("Kevin", "Spacey", 9.6),
+    Actor("Franco", "Nero", 9.9),
+]
+
+total = 0
+for actor in film_crew:
+    total += actor.imdb_mark                   # a field of every object of the list
+print(f"The average: {total / len(film_crew):.2f}")      # The average: 9.65
+
+
+def find_actor(actors: list[Actor], last_name: str) -> Actor | None:
+    for actor in actors:
+        if actor.last_name == last_name:
+            return actor
+    return None                                # there is no such actor
+```
+
+- A list holds objects like any other values. A loop goes through them, and reads their fields.
+- A function that looks for an object returns it, or `None`: its hint is `Actor | None`.
+
+Sample: `02-python-intro/16_data_classes.py`
+
+---
+
+## From JSON to objects
+
+```python
+@dataclass
+class WeatherForecast:
+    date: datetime.date
+    temperature_c: int
+    summary: str
+
+
+forecasts = []
+for item in json.loads(text):              # item is a dictionary
+    forecast = WeatherForecast(
+        date=datetime.date.fromisoformat(item["date"]),    # the text "2026-10-05" becomes a date
+        temperature_c=item["temperature_c"],
+        summary=item["summary"],
+    )
+    forecasts.append(forecast)
+print(forecasts[0])     # WeatherForecast(date=datetime.date(2026, 10, 5), temperature_c=1, summary='Freezing')
+```
+
+- `json.loads` gives a list of dictionaries. The loop makes an object of the data class from each of them.
+- The actors application of module 04 reads its actors from a JSON file in the same way.
+
+Sample: `02-python-intro/17_from_json.py`, `sample-data/weather.json`
+
+Note:
+text is the content of the file: (Path(__file__).parent / "sample-data" / "weather.json").read_text(encoding="utf-8") - the file in the folder of the program.
+
+---
+
+## Objects that we use
+
+- Every value in Python is an object. A text is an object of the class `str`, a list an object of the class `list`.
+- `text.strip()`, `prices.append(1100)` and `price_list.items()` call **methods**: functions that belong to an object, called with a dot.
+- The libraries of the next modules give us objects as well: the application `app` of FastAPI, a request, a connection to a database. We use them with the dot - and the only classes we write ourselves are data classes.
+
+---
+
+<!-- .slide: class="exercise" -->
+## Exercise 10: films on a shelf
+
+Write `films.py`:
+
+1. A data class `Film` with the fields `title`, `year` and `minutes`.
+2. A list of four films: *Fargo* (1996, 98 minutes), *Amélie* (2001, 122), *Heat* (1995, 170), *Delicatessen* (1991, 99).
+3. Write every film made after 1995. Then write the longest film: a function `longest(films)` returns it.
+
+```text
+Fargo (1996)
+Amélie (2001)
+The longest: Heat (170 minutes)
+```
+
+*About 10 minutes.*
+
+<details><summary>Solution</summary>
+
+```python
+from dataclasses import dataclass
+
+
+@dataclass
+class Film:
+    title: str
+    year: int
+    minutes: int
+
+
+def longest(films: list[Film]) -> Film:
+    result = films[0]
+    for film in films:
+        if film.minutes > result.minutes:
+            result = film
+    return result
+
+
+films = [
+    Film("Fargo", 1996, 98),
+    Film("Amélie", 2001, 122),
+    Film("Heat", 1995, 170),
+    Film("Delicatessen", 1991, 99),
+]
+for film in films:
+    if film.year > 1995:
+        print(f"{film.title} ({film.year})")
+best = longest(films)
+print(f"The longest: {best.title} ({best.minutes} minutes)")
+```
+
+</details>
+
+---
+
 ## Packages
 
 ```text
@@ -934,11 +1379,10 @@ python -m pip, not only pip: so the packages surely go into the same Python that
 
 ## Python in the rest of the course
 
-- The next lecture, **procedural programming**, goes deeper into the language - still in the terminal. It ends with **data classes**: records with named fields.
-- **Module 03**: web applications with **FastAPI**. A Python function answers a request from the browser, and a dictionary carries the values into an HTML template.
-- **Module 04** builds one application step by step. **Modules 05 and 06** add a database to it.
+- **Module 03**: web applications with **FastAPI**. A Python function answers a request from the browser, and a dictionary carries the values into an HTML template. What an application remembers is kept in global variables.
+- **Module 04** builds one application step by step: its actors are objects of a data class, read from a JSON file. **Modules 05 and 06** add a database to it.
 
-Everything in those modules is built from the pieces of this lecture: variables, decisions, loops, lists, dictionaries, functions and modules.
+Everything in those modules is built from the pieces of this lecture: variables, decisions, loops, lists, dictionaries, functions, modules - and data classes.
 
 ---
 
@@ -948,11 +1392,12 @@ Everything in those modules is built from the pieces of this lecture: variables,
 - A **variable** is a name for a value. The basic types: `int`, `float`, `str`, `bool`.
 - `input()` reads a text; `int()` and `float()` turn it into a number.
 - `if` - `elif` - `else` decides, `while` and `for` repeat. A block is marked by its **indentation**.
-- **Lists** keep values in order, **dictionaries** find a value by its key.
-- **Functions** give a piece of a program a name; **modules** keep functions in files.
+- **Lists** keep values in order, **dictionaries** find a value by its key. A list of lists is a table; a **tuple** keeps a few values that belong together.
+- **Functions** give a piece of a program a name; **modules** keep functions in files. A function changes a **global variable** only with `global`.
 - An error message is read from the bottom up; `try` - `except` catches an error.
+- A **data class** describes a record with named fields. `Actor(...)` makes an object, and a dot reaches its fields: `actor.first_name`.
 
-Next: Python in more detail - procedural programming.
+Next: web applications with FastAPI.
 
 ---
 
@@ -1007,6 +1452,7 @@ Best: Ana (93 points)
 
 Note:
 A possible extension for fast students: a second table, sorted by points (sorted() with a key is not yet known - they can count the grades instead: how many 10s, 9s ...).
+Another one, with the second part of the lecture: every result as an object of a data class Result (name, points) instead of a dictionary.
 
 ---
 

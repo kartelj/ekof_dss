@@ -7,7 +7,7 @@ class Actor:
     """
     The model: the data that the application keeps about one actor.
 
-    @dataclass makes the class from the list of fields below (see the lecture on procedural programming).
+    @dataclass makes the class from the list of fields below (see the lecture Introduction to Python).
     """
 
     id: int

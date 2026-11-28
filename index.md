@@ -35,7 +35,7 @@ After the course, students are able to
 | Module | Topic | Lectures | Samples | Download |
 |---|---|---|---|---|
 | 01 | The web: HTTP, HTML, CSS, Bootstrap | 4 | [01-html-css-bootstrap](teaching-samples/01-html-css-bootstrap/) | [01-html-css-bootstrap.zip](https://kartelj.github.io/ekof_dss/downloads/01-html-css-bootstrap.zip) |
-| 02 | Python: the basics, and procedural programming | 2 | [02-python-intro](teaching-samples/02-python-intro/), [02-python-procedural](teaching-samples/02-python-procedural/) | [02-python-intro.zip](https://kartelj.github.io/ekof_dss/downloads/02-python-intro.zip), [02-python-procedural.zip](https://kartelj.github.io/ekof_dss/downloads/02-python-procedural.zip) |
+| 02 | Python: from the basics to data classes | 1 | [02-python-intro](teaching-samples/02-python-intro/) | [02-python-intro.zip](https://kartelj.github.io/ekof_dss/downloads/02-python-intro.zip) |
 | 03 | Web applications with FastAPI and Jinja2 | 1 | [03-python-fastapi](teaching-samples/03-python-fastapi/) | [03-python-fastapi.zip](https://kartelj.github.io/ekof_dss/downloads/03-python-fastapi.zip) |
 | 04 | One application, built step by step | - | [04-python-fastapi-actors](teaching-samples/04-python-fastapi-actors/) | [04-python-fastapi-actors.zip](https://kartelj.github.io/ekof_dss/downloads/04-python-fastapi-actors.zip) |
 | 05 | Databases: the relational model, SQL, SQLite | 3 | [05-python-db-sqlite](teaching-samples/05-python-db-sqlite/) | [05-python-db-sqlite.zip](https://kartelj.github.io/ekof_dss/downloads/05-python-db-sqlite.zip) |
@@ -62,16 +62,13 @@ CSS for the look, and Bootstrap - a ready-made style sheet - for pages that adap
 
 The language, with small programs that run in the terminal. First the basics: variables and types, input,
 decisions, loops, lists, dictionaries, functions, modules and errors - no previous programming is assumed.
-Then the same topics in more detail - procedural programming - and at the end data classes, for records with
-named fields.
+Then what the web applications need: global variables, type hints, tables and tuples, and at the end data
+classes, for records with named fields.
 
-- Lectures:
-  [Introduction to Python](presentations/02-01-python-intro.md) ·
-  [Python: procedural programming](presentations/02-02-python-procedural.md)
-- Samples: [02-python-intro](teaching-samples/02-python-intro/) - eleven short programs, one topic each, and a
-  complete small program at the end; [02-python-procedural](teaching-samples/02-python-procedural/) - fourteen
-  programs in the order of the second lecture; download: [02-python-intro.zip](https://kartelj.github.io/ekof_dss/downloads/02-python-intro.zip),
-  [02-python-procedural.zip](https://kartelj.github.io/ekof_dss/downloads/02-python-procedural.zip)
+- Lecture: [Introduction to Python](presentations/02-01-python-intro.md)
+- Samples: [02-python-intro](teaching-samples/02-python-intro/) - short programs in the order of the lecture,
+  one topic each, with a complete small program (a shopping list) after the basics; download:
+  [02-python-intro.zip](https://kartelj.github.io/ekof_dss/downloads/02-python-intro.zip)
 
 ### 03 - Web applications with FastAPI
 
