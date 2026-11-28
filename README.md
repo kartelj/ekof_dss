@@ -1,23 +1,24 @@
 # Developing Software Solutions - Python edition
 
 Lectures and teaching samples for the course **Developing Software Solutions**:
-how web applications work and how to build one - from an HTML page to a complete system
-with a web application, a RESTful service and a database.
+how web applications work and how to build one - from an HTML page to a complete system:
+a web application with a database.
 
 **The course page - all the lectures and samples, readable here on GitHub: [index.md](index.md)**
 
 This is a Python edition of the course that was originally taught with C#, Blazor,
 ASP.NET and SQL Server ([github.com/ekof-dss](https://github.com/ekof-dss), by Vladimir Filipović).
-The structure of the course is the same, with one addition: a short introduction to Python
-(module 02) comes before the first web application. The technologies are:
+The structure of the course follows the original, with two differences: a short introduction to Python
+(module 02) comes before the first web application, and the complete system is a web application with a
+database, without a RESTful service. The technologies are:
 
 | Topic | Original course | This edition |
 |---|---|---|
 | Web pages | HTML, CSS, Bootstrap | HTML, CSS, Bootstrap (unchanged) |
 | Programming language | C# | Python |
 | Interactive pages | Blazor (code runs in the browser) | FastAPI + Jinja2 templates (code runs on the server) |
-| RESTful services | ASP.NET Web API | FastAPI |
-| Working with the database | Entity Framework | SQLModel |
+| RESTful services | ASP.NET Web API | - |
+| Working with the database | Entity Framework | SQL, with the module `sqlite3` of Python |
 | Database | SQL Server, Supabase | SQLite |
 
 ## What is in this repository
@@ -28,8 +29,7 @@ The structure of the course is the same, with one addition: a short introduction
 | Introduction to Python | `02-01-python-intro` | `02-python-intro` |
 | Web applications in Python | `03-01-fastapi-jinja2`, `03-02-python-procedural`, `03-03-python-oop` | `03-python-fastapi`, `04-python-fastapi-actors` |
 | Databases | `05-01-relational-model`, `05-02-sql`, `05-03-sqlite` | `05-python-db-sqlite` |
-| RESTful services | `06-01-restful-api`, `06-02-fastapi-rest` | `06-python-rest-sqlite` |
-| The complete system | | `07-python-fastapi-rest-sqlite` |
+| The complete system | | `06-python-fastapi-sqlite` |
 
 Other files: `index.md` is the home page of the course, `downloads/` holds one ZIP archive of the samples
 for every module, `exercises/` the solutions of the assignments, `requirements.txt` lists the Python
@@ -70,17 +70,16 @@ The whole course - lectures, all the samples and the solutions - is this reposit
 
 ## Running the samples
 
-A web application or a RESTful service is a folder with a file `main.py`. Start it in that folder:
+A web application is a folder with a file `main.py`. Start it in that folder:
 
 ```text
 python main.py
 ```
 
-In modules 01 and 03 that folder is the folder of the module itself. In the other modules a sample is a
-sub-folder of the module - go there first, e.g. `cd 02-rest-service-actors-db` in the folder of module 06.
+In modules 01 and 03 that folder is the folder of the module itself. In modules 04 and 06 a sample is a
+sub-folder of the module - go there first, e.g. `cd 13-actors-service-search` in the folder of module 04.
 
-Then open the address that the sample uses - `http://localhost:8000` for web applications,
-`http://localhost:8001/docs` for RESTful services. Stop a program with `Ctrl+C`.
+Then open `http://localhost:8000`. Stop a program with `Ctrl+C`.
 While a program is running, it restarts by itself whenever you change and save one of its files.
 
 | Sample | What it is | Address |
@@ -90,11 +89,7 @@ While a program is running, it restarts by itself whenever you change and save o
 | `03-python-fastapi` | Python, shown through the pages of a small web application | `localhost:8000` |
 | `04-python-fastapi-actors/01...13` | one web application, built in 13 steps | `localhost:8000` |
 | `05-python-db-sqlite` | SQL scripts, and Python programs that use a database | (programs for the terminal) |
-| `06-python-rest-sqlite/01...02` | RESTful services | `localhost:8001/docs` |
-| `07-python-fastapi-rest-sqlite/...` | a web application (`web-app`) that uses a RESTful service (`rest-service`) | `localhost:8000` and `localhost:8001/docs` |
-
-The complete system of module 07 consists of two programs. Start the `rest-service` first,
-and then, in a second terminal, the `web-app`.
+| `06-python-fastapi-sqlite/01...02` | the actors application, with its data in a SQLite database | `localhost:8000` |
 
 Each module has its own `README.md` with the details.
 

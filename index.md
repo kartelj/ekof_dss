@@ -2,8 +2,8 @@
 
 **Python edition** - lectures and teaching samples
 
-How web applications work, and how to build one: from a single HTML page to a complete system
-with a web application, a RESTful service and a database - all of it in Python.
+How web applications work, and how to build one: from a single HTML page to a complete system:
+a web application with a database - all of it in Python.
 
 The course is on GitHub, [github.com/kartelj/ekof_dss](https://github.com/kartelj/ekof_dss), where a click on a
 lecture shows its slides as one page, and on the web site of the course,
@@ -25,10 +25,10 @@ After the course, students are able to
 
 - explain the basic components of information systems development and how the web works;
 - write programs in Python;
-- build dynamic web sites, applications and services with FastAPI, an open-source web framework for Python;
+- build dynamic web sites and applications with FastAPI, an open-source web framework for Python;
 - use a programming model organized around objects, and apply modular programming;
 - store data in a relational database and work with it from a program;
-- implement a service oriented architecture: a web application that uses a RESTful service.
+- build a complete system: a web application that keeps its data in a database.
 
 ## The course
 
@@ -39,8 +39,7 @@ After the course, students are able to
 | 03 | Web applications with FastAPI, and the Python language in detail | 3 | [03-python-fastapi](teaching-samples/03-python-fastapi/) | [03-python-fastapi.zip](https://kartelj.github.io/ekof_dss/downloads/03-python-fastapi.zip) |
 | 04 | One application, built step by step | - | [04-python-fastapi-actors](teaching-samples/04-python-fastapi-actors/) | [04-python-fastapi-actors.zip](https://kartelj.github.io/ekof_dss/downloads/04-python-fastapi-actors.zip) |
 | 05 | Databases: the relational model, SQL, SQLite | 3 | [05-python-db-sqlite](teaching-samples/05-python-db-sqlite/) | [05-python-db-sqlite.zip](https://kartelj.github.io/ekof_dss/downloads/05-python-db-sqlite.zip) |
-| 06 | RESTful services | 2 | [06-python-rest-sqlite](teaching-samples/06-python-rest-sqlite/) | [06-python-rest-sqlite.zip](https://kartelj.github.io/ekof_dss/downloads/06-python-rest-sqlite.zip) |
-| 07 | The complete system: web application + RESTful service + database | - | [07-python-fastapi-rest-sqlite](teaching-samples/07-python-fastapi-rest-sqlite/) | [07-python-fastapi-rest-sqlite.zip](https://kartelj.github.io/ekof_dss/downloads/07-python-fastapi-rest-sqlite.zip) |
+| 06 | The complete system: web application + database | - | [06-python-fastapi-sqlite](teaching-samples/06-python-fastapi-sqlite/) | [06-python-fastapi-sqlite.zip](https://kartelj.github.io/ekof_dss/downloads/06-python-fastapi-sqlite.zip) |
 
 **Download** the archive of a module when the module starts: unzipped, it is one folder with everything that the
 module needs - its samples and the list of the packages that they use. The column *Samples* shows the same files
@@ -101,24 +100,14 @@ and the database system SQLite - a whole database in one file on our computer, u
 - Samples: [05-python-db-sqlite](teaching-samples/05-python-db-sqlite/) - the SQL scripts of the lectures, and
   Python programs that use a database; download: [05-python-db-sqlite.zip](https://kartelj.github.io/ekof_dss/downloads/05-python-db-sqlite.zip)
 
-### 06 - RESTful services
+### 06 - The complete system
 
-A service that sends data, not pages: resources, HTTP methods, status codes and JSON, and a service written with
-FastAPI and SQLModel, with its data in a database.
+Everything together: the actors application of module 04 keeps its data in a SQLite database. The browser talks
+to the web application, and only the services of the application talk to the database.
+The end of the lecture [SQLite and Python](presentations/05-03-sqlite.md) explains it.
 
-- Lectures:
-  [Introduction to REST APIs](presentations/06-01-restful-api.md) ·
-  [RESTful services with FastAPI](presentations/06-02-fastapi-rest.md)
-- Samples: [06-python-rest-sqlite](teaching-samples/06-python-rest-sqlite/); download: [06-python-rest-sqlite.zip](https://kartelj.github.io/ekof_dss/downloads/06-python-rest-sqlite.zip)
-
-### 07 - The complete system
-
-Everything together: the browser talks to the web application of module 04, the web application gets its data
-from the RESTful service of module 06, and only the service talks to the database.
-The second half of the lecture [RESTful services with FastAPI](presentations/06-02-fastapi-rest.md) explains it.
-
-- Samples: [07-python-fastapi-rest-sqlite](teaching-samples/07-python-fastapi-rest-sqlite/); download:
-  [07-python-fastapi-rest-sqlite.zip](https://kartelj.github.io/ekof_dss/downloads/07-python-fastapi-rest-sqlite.zip)
+- Samples: [06-python-fastapi-sqlite](teaching-samples/06-python-fastapi-sqlite/) - the actors application with a
+  database, in two steps; download: [06-python-fastapi-sqlite.zip](https://kartelj.github.io/ekof_dss/downloads/06-python-fastapi-sqlite.zip)
 
 ## How the course is passed
 
@@ -128,7 +117,7 @@ The course is passed with two homeworks and a project during the semester, and a
 |---|---|---|---|
 | Homework 1 | a personal web presentation: a small site about yourself, made with HTML, CSS and Bootstrap, in a GitHub repository of your own and published with GitHub Pages | 01 | 15 |
 | Homework 2 | a web application made with FastAPI and Jinja2 templates | 02 - 04 | 15 |
-| Project | a complete system - a web application, a RESTful service and a database - in a GitHub repository | 05 - 07 | 30 |
+| Project | a complete system - a web application with a database - in a GitHub repository | 05 - 06 | 30 |
 | Final exam | in the computer room of the Faculty, at the computer | the whole course | 40 |
 
 The exercises in the lectures and the assignments at their end are for practice: they are not graded, and their
@@ -151,7 +140,6 @@ The lectures, the samples and the exercises of the course are its main material.
 - Eric Matthes: *Python Crash Course*, 3rd edition, No Starch Press, 2023 - modules 02 and 03.
 - Bill Lubanovic: *FastAPI: Modern Python Web Development*, O'Reilly, 2023 - modules 03, 04 and 06.
 - Alan Beaulieu: *Learning SQL*, 3rd edition, O'Reilly, 2020 - module 05.
-- Leonard Richardson, Mike Amundsen, Sam Ruby: *RESTful Web APIs*, O'Reilly, 2013 - module 06.
 
 **Free on the web**
 
@@ -161,13 +149,10 @@ The lectures, the samples and the exercises of the course are its main material.
 - Python: [The Python Tutorial](https://docs.python.org/3/tutorial/),
   Al Sweigart: [Automate the Boring Stuff with Python](https://automatetheboringstuff.com/) (a whole book, free to read online),
   [Python in Visual Studio Code](https://code.visualstudio.com/docs/python/python-tutorial)
-- Web applications and services: [FastAPI tutorial](https://fastapi.tiangolo.com/tutorial/),
-  [Jinja templates](https://jinja.palletsprojects.com/en/stable/templates/),
-  [SQLModel](https://sqlmodel.tiangolo.com/)
-- Databases: [SQLite](https://www.sqlite.org/docs.html)
-- REST, from its source: Roy Fielding,
-  [Representational State Transfer](https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm)
-  (chapter 5 of his dissertation, 2000) - for the curious
+- Web applications: [FastAPI tutorial](https://fastapi.tiangolo.com/tutorial/),
+  [Jinja templates](https://jinja.palletsprojects.com/en/stable/templates/)
+- Databases: [SQLite](https://www.sqlite.org/docs.html),
+  [the module sqlite3](https://docs.python.org/3/library/sqlite3.html)
 
 ## Working with the course
 

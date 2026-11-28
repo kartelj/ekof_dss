@@ -264,7 +264,7 @@ Give this exercise time: everything after it depends on it. Students who are don
 ![Three conversations one after the other: request 1 and response 1, request 2 and response 2, request 3 and response 3. Each request stands on its own: the server does not remember the earlier ones.](images/http-stateless.svg)
 
 Note:
-Statelessness comes back twice in the course: when we keep the state of a page on the server, and as one of the REST constraints.
+Statelessness comes back in the course when we keep the state of a page on the server.
 
 ---
 

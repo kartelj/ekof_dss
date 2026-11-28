@@ -26,16 +26,15 @@ and further
     "element": "nav"         only this element (a CSS selector), without the browser window around it
     "frame": false           no browser window around the picture (the default for "html" and "element")
     "address": "..."         the address shown in the browser window (by default the address of the page,
-                             with the port 8000 - or "port": 8001 for the RESTful services)
+                             with the port 8000)
     "title": "..."           the title of the terminal window
 The steps are {"fill": selector, "value": text}, {"select": selector, "value": option}, {"check": selector},
 {"click": selector}, {"hover": selector}, {"scroll": selector}, {"press": key} and {"wait": milliseconds};
 a selector is anything that Playwright understands, e.g. "#name", "text=Save" or "button >> nth=1".
 
 The samples are copied to a temporary folder and run there, so nothing in the repository changes
-(the databases that the samples create are thrown away). A web application of module 07 gets its
-RESTful service as well. The browser is Google Chrome if it is installed, otherwise the Chromium of
-Playwright (python -m playwright install chromium).
+(the databases that the samples create are thrown away). The browser is Google Chrome if it is
+installed, otherwise the Chromium of Playwright (python -m playwright install chromium).
 """
 
 import base64
@@ -93,7 +92,7 @@ body { margin: 0; padding: 16px; background: transparent; font-family: Arial, He
 
 
 # replaces 127.0.0.1:<temporary port> in the text of the page: the port of the page itself becomes
-# the usual port of the sample, any other one (a RESTful service called by the page) becomes 8001
+# the usual port of the sample, any other one becomes 8001
 SHOW_USUAL_PORTS = """([own, usual]) => {
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
@@ -137,9 +136,6 @@ class Samples:
     def start(self, sample: str) -> tuple[subprocess.Popen, int]:
         folder = self.folder / sample
         env = dict(os.environ)
-        if folder.name == "web-app":
-            # a web application of the complete system needs its RESTful service
-            env["REST_SERVICE_URL"] = self.address(f"{Path(sample).parent}/rest-service") + "/api"
         port = free_port()
         process = subprocess.Popen(
             [sys.executable, "-m", "uvicorn", "main:app", "--port", str(port)],
@@ -239,7 +235,7 @@ def take(browser, samples: Samples, shot: dict) -> bytes:
             shot = {"element": "#snippet", **shot}
         do_steps(page, shot.get("steps", []))
         if "sample" in shot:
-            # a page that shows an address (its own, or that of a RESTful service) shows the usual ports
+            # a page that shows its own address shows the usual port
             page.evaluate(SHOW_USUAL_PORTS, [urlsplit(page.url).port, shot.get("port", 8000)])
         if "element" in shot:
             picture = page.locator(shot["element"]).first.screenshot()

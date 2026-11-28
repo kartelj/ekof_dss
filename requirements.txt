@@ -7,9 +7,7 @@
 #
 # No versions: pip installs the newest versions that work with your Python.
 
-fastapi            # web framework: pages and RESTful services
+fastapi            # web framework: the pages of a web application
 uvicorn            # web server that runs FastAPI applications
 jinja2             # HTML templates
 python-multipart   # reading the data of HTML forms
-httpx2             # HTTP client: calling RESTful services from Python
-sqlmodel           # working with a relational database through Python classes

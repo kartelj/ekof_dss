@@ -30,4 +30,4 @@ To see what a step has changed, compare its folder with the previous one, for ex
 `diff -r 10-actors-navigation 11-actors-service-add` (or with the folder comparison of your editor).
 
 The actors are kept in the memory of the program: changes are lost when the application is restarted.
-In module 07 the same application gets its data from a RESTful service with a database.
+In module 06 the same application keeps its data in a database.

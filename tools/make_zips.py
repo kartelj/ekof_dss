@@ -36,13 +36,10 @@ DATE = (2026, 1, 1, 0, 0, 0)  # the same date for every file: the archive depend
 
 # the package that every import comes from, and why we need it (None: it comes with another package)
 PACKAGES = {
-    "fastapi": ("fastapi", "web framework: pages and RESTful services"),
+    "fastapi": ("fastapi", "web framework: the pages of a web application"),
     "uvicorn": ("uvicorn", "web server that runs FastAPI applications"),
     "fastapi.templating": ("jinja2", "HTML templates"),
-    "httpx2": ("httpx2", "HTTP client: calling RESTful services from Python"),
-    "sqlmodel": ("sqlmodel", "working with a relational database through Python classes"),
-    "pydantic": None,  # comes with fastapi and sqlmodel
-    "sqlalchemy": None,  # comes with sqlmodel
+    "pydantic": None,  # comes with fastapi
 }
 FORMS = ("python-multipart", "reading the data of HTML forms")  # FastAPI needs it for Form() and request.form()
 

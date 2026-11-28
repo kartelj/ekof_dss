@@ -58,15 +58,14 @@ Some of the queries change the data. To get the original databases back, run `cr
 
 ## Using a database from Python
 
-| Sample | How it works |
-|---|---|
-| `01-sqlite-with-sql` | the program sends SQL statements itself, with the module `sqlite3` |
-| `02-sqlite-with-model` | the program works with objects of the class `Actor`; the library SQLModel writes the SQL |
+The sample `01-sqlite-with-sql` sends SQL statements itself, with the module `sqlite3` of Python:
 
 ```text
 cd 01-sqlite-with-sql
 python main.py
 ```
 
-Both programs create their database (`actors.db`) on the first run, show the rows of the table `actor`,
-and add one row. Run them several times.
+The program creates its database (`actors.db`) on the first run, shows the rows of the table `actor`,
+and adds one row. Run it several times. The functions that talk to the database are in `sqlite_service.py`.
+
+In module 06 the actors application of module 04 keeps its data in a database in the same way.

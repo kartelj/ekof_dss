@@ -21,11 +21,6 @@ the task in brief, how to open or run the solution, and the expected results.
 | [Introduction to databases and the relational model](../presentations/05-01-relational-model.md) | The loans of a library | [05-01-relational-model](05-01-relational-model/) |
 | [Introduction to SQL](../presentations/05-02-sql.md) | A cinema programme | [05-02-sql](05-02-sql/) |
 | [SQLite and Python](../presentations/05-03-sqlite.md) | A film catalogue | [05-03-sqlite](05-03-sqlite/) |
-| [Introduction to REST APIs](../presentations/06-01-restful-api.md) | The API of the films | [06-01-restful-api](06-01-restful-api/) |
-| [RESTful services with FastAPI](../presentations/06-02-fastapi-rest.md) | A service for films | [06-02-fastapi-rest](06-02-fastapi-rest/) |
-
-The assignments of the lectures 06-01 and 06-02 belong together: the first designs the API of the films,
-the second builds it.
 
 `python tests/smoke_test.py` checks the programs, SQL scripts and applications of this folder together with
 the samples of the course.

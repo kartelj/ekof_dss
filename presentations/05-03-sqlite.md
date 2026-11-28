@@ -276,7 +276,7 @@ VALUES ('Another film of an unknown genre', 99, 1);   -- FOREIGN KEY constraint 
 
 Note:
 insert-table-data.sql and queries.sql of VanityFair02 begin with the same line. The first film stays in the table: switching the check on does not look at the rows that are already there. PRAGMA foreign_key_check; lists the rows that break a foreign key.
-The RESTful service of the next module switches the check on for every connection that SQLModel opens (database.py of 06-python-rest-sqlite/02-rest-service-actors-db).
+The web application of module 06 switches the check on for every connection that it opens (database.py of 06-python-fastapi-sqlite/02-actors-countries-db).
 
 ---
 
@@ -484,174 +484,116 @@ fra gives 0 films too: = compares texts exactly. A frequent mistake: (code) inst
 
 ---
 
-## Object-relational mapping
+## The database in the web application
 
-With `sqlite3` we write SQL and get rows. An **object-relational mapper (ORM)** lets us work with objects of our own classes, and writes the SQL for us. Our ORM is the library **SQLModel**.
+![The complete system: the browser shows the pages to a person and talks HTML over HTTP with the web application at localhost:8000 - pages, templates and services, one program started with python main.py. The web application sends SQL, with the module sqlite3, to the database: the SQLite file actors.db.](images/complete-system.svg)
 
-```python
-class Actor(SQLModel, table=True):
-    actor_id: int | None = Field(default=None, primary_key=True)  # assigned by the DBMS
-    last_name: str
-    first_name: str
-    country_code: str | None = None
-    date_of_birth: datetime.date | None = None
-    created_at: datetime.datetime | None = None
-```
+- Module 06 is the actors application of module 04 - with its data in a SQLite database.
+- The browser talks only to the web application. In the application, only the services talk to the database.
 
-| In the program | In the database |
-|---|---|
-| the class `Actor` | the table `actor` |
-| an attribute with its type: `last_name: str` | a column: `last_name VARCHAR NOT NULL` |
-| a type that allows `None`: `str \| None` | a column that allows NULL |
-| an object of the class | a row of the table |
-
-Sample: `05-python-db-sqlite/02-sqlite-with-model/actor.py`
+Samples: `06-python-fastapi-sqlite/01-actors-db`, `06-python-fastapi-sqlite/02-actors-countries-db`
 
 Note:
-A class like this is called a model class, or simply a model.
-actor_id allows None although the column is a primary key: a new object has no key until the DBMS assigns one.
-SQLModel is built on two other libraries: SQLAlchemy, which talks to the database, and Pydantic, which describes data with type hints. The messages on the next slides mention SQLAlchemy for that reason.
+The samples are the archive 06-python-fastapi-sqlite.zip of the course page. Every folder is a complete application, started with python main.py in its folder. The first start makes the file actors.db from the two scripts of the folder database; to start again with the first data, stop the application and delete actors.db.
+This is the complete system of the course, and the project of the course is a system of this kind.
 
 ---
 
-## Objects and rows
+## The service sends SQL
 
-![On the left the class Actor with its six attributes and an object of the class; on the right the table actor with its six columns and a row. SQLModel creates the table from the class, sends an INSERT for a new object, and makes objects from the rows of a SELECT.](images/orm-mapping.svg)
+```python
+def get_actors() -> list[Actor]:
+    rows = query("SELECT * FROM actor ORDER BY actor_id")
+    return to_actors(rows)                       # one Actor for every row
 
-We write the class and work with objects; SQLModel writes the `CREATE TABLE`, the `INSERT` and the `SELECT`.
+
+def update(actor: Actor) -> None:
+    ...
+    change(
+        "UPDATE actor SET first_name = ?, last_name = ?, country_code = ?, date_of_birth = ? WHERE actor_id = ?",
+        (actor.first_name, actor.last_name, actor.country_code, date_of_birth, actor.id),
+    )
+```
+
+- The functions of `services/actor_service.py` have the same names as in module 04. Instead of a list in memory, they use the table `actor`.
+- `query()` and `change()` are in `database.py`: they open a connection, send one statement with its parameters, and close the connection. `change()` also commits.
+- The pages hardly change. The page that saves an actor has one new line, `actor_service.update(actor)`: the change has to be sent to the database.
+- Add an actor and restart the application: the actor is still there.
+
+Sample: `06-python-fastapi-sqlite/01-actors-db/services/actor_service.py`
+
+Note:
+In module 04 the page changed the attributes of an object of the list, and that was enough: the list was the data. Now the list is only made from the rows for one request, so the change goes to the database as an UPDATE.
+to_actor() makes an Actor from a row. A date comes from SQLite as a text and becomes a datetime.date with fromisoformat(); it goes back as a text, with isoformat().
+The search sends LIKE '%tom%' instead of going through the list in Python.
 
 ---
 
-## The engine creates the table
+## The database guards its rules
 
 ```python
-engine = create_engine(f"sqlite:///{DATABASE_FILE}", echo=True)
-SQLModel.metadata.create_all(engine)  # creates the table actor if it does not exist
+def change(sql: str, parameters: tuple) -> str | None:
+    connection = connect()                       # with PRAGMA foreign_keys = ON
+    try:
+        connection.execute(sql, parameters)
+        connection.commit()
+        refused = None
+    except sqlite3.IntegrityError as error:
+        refused = str(error)                     # e.g. FOREIGN KEY constraint failed
+    connection.close()
+    return refused
 ```
 
-With `echo=True` the engine prints every SQL statement that it sends to the database:
+- In `02-actors-countries-db` an actor refers to its country by the foreign key `country_id`, and the pages show and change the countries too.
+- A change that breaks a rule - deleting a country that still has actors, a second country with the same code - is refused by the DBMS. The module `sqlite3` raises an `IntegrityError`, and the service shows the reason as a message.
+- The rules are written once, in `database/create-tables.sql`, and the DBMS checks them at every change.
 
-```sql
-CREATE TABLE actor (
-        actor_id INTEGER NOT NULL,
-        last_name VARCHAR NOT NULL,
-        first_name VARCHAR NOT NULL,
-        country_code VARCHAR,
-        date_of_birth DATE,
-        created_at DATETIME,
-        PRIMARY KEY (actor_id)
-)
-```
-
-- The **engine** knows where the database is: `sqlite:///...` names the DBMS and the file.
-- `create_all` writes the `CREATE TABLE` from the class. A table that already exists is left as it is.
-
-Sample: `05-python-db-sqlite/02-sqlite-with-model/main.py`
+Sample: `06-python-fastapi-sqlite/02-actors-countries-db/database.py`
 
 Note:
-In the terminal every line of this log begins with the time and with INFO sqlalchemy.engine.Engine.
-After a change of the class - for example a new attribute imdb_mark - the old table stays as it was, and the program stops with: no such column: actor.imdb_mark. During development the cure is simple: delete the file actors.db.
-SQLite accepts VARCHAR, DATE and DATETIME as names of types; the values are stored as texts.
-echo=True is for learning and for looking for mistakes. A finished program does not print its statements.
-
----
-
-## The session: reading and adding rows
-
-```python
-with Session(engine) as session:
-    actors = session.exec(select(Actor)).all()     # a list of Actor objects
-    print(len(actors))
-
-    model = Actor(first_name="Robert", last_name="De Niro", country_code="US",
-                  date_of_birth=datetime.date(1943, 8, 17),
-                  created_at=datetime.datetime.now(datetime.timezone.utc))
-    session.add(model)
-    session.commit()
-    session.refresh(model)  # reads the row back, with the actor_id that the DBMS assigned
-    print(model)
-```
-
-- A **session** is a conversation with the database. `with` closes it at the end of the block.
-- `session.exec(select(Actor)).all()` sends a query, and gives the rows as objects.
-- `add` only announces the new object. `commit` sends the `INSERT` - with parameters - and makes the change permanent.
-
-Sample: `05-python-db-sqlite/02-sqlite-with-model/main.py`
-
-Note:
-The first run prints 0, the second 1: every run adds one Robert De Niro.
-The echo shows the statements: SELECT actor.actor_id, actor.last_name ... FROM actor, then the INSERT with its values ('De Niro', 'Robert', 'US', '1943-08-17', '2026-10-02 17:00:34.273466'), and after it a SELECT ... WHERE actor.actor_id = ? - that is the refresh.
-print(model) shows all the attributes; after the refresh actor_id is no longer None.
-The with statement is new: it opens something for the block below it, and closes it when the block ends - also when the block ends with an exception.
-In the sample the arguments of Actor(...) are written one per line.
-
----
-
-## A moment in time needs a time zone
-
-```python
-created_at=datetime.datetime.now(),            # the time of our clock, without a time zone
-```
-
-```text
-sqlalchemy.exc.StatementError: (builtins.ValueError) Datetime values must have timezone
-information. Use datetime.now(timezone.utc), or annotate the field with NaiveDatetime
-for naive storage.
-```
-
-- "19:16" does not say **when**. In which country? In summer time or in winter time? A program in the cloud runs on a computer in another time zone.
-- `datetime.datetime.now(datetime.timezone.utc)` is a moment together with its time zone: **UTC**, the reference time of the world.
-- SQLModel refuses a moment without a time zone. It stores every moment in UTC, and returns it with the time zone.
-- The rule: keep moments in UTC, and convert them to local time only when they are shown to a user.
-
-Note:
-The message is one long line in the terminal. It is followed by the INSERT statement that was not executed.
-The error appears at session.commit(), not when the object is made: a table class does not check its values, and the INSERT is sent only at the commit.
-After the refresh the sample prints: created_at=datetime.datetime(2026, 10, 2, 17, 0, 34, 273466, tzinfo=datetime.timezone.utc) - two hours less than the clock in Belgrade showed.
-A date of birth is not a moment: datetime.date has no time zone.
+Demo: delete the country Serbia on the page Countries - the message says FOREIGN KEY constraint failed, and Serbia stays. Italy, which has no actors, can be deleted. A new country with the code US gives UNIQUE constraint failed: country.code.
+The functions of the services that change the data return True or False, and the pages add a message only when the change has been made.
 
 ---
 
 <!-- .slide: class="exercise" -->
-## Exercise 4: a model class for genres
+## Exercise 4: a nickname
 
-Write the program `genres.py` in the folder `VanityFair02`:
+In a copy of `06-python-fastapi-sqlite/01-actors-db`:
 
-1. a model class `Genre` for the existing table `genre`, with `genre_id`, `name` and `short_name` - SQLModel names the table after the class, in lower case;
-2. an engine for `VanityFair02.db`, and a session that prints every genre;
-3. a new genre `documentary`, with the short name `DOC`: add it, commit it, refresh it, and print it.
+1. The table `actor` gets the column `nickname` (a text that may be NULL) in `database/create-tables.sql`, and the data class `Actor` the field `nickname: str | None = None`.
+2. The actor service reads it (`to_actor`) and writes it (`update`).
+3. The page of an actor shows it, and its form changes it.
+4. Delete `actors.db`, start the application, and give Robert De Niro the nickname *Bobby*. Restart the application: is Bobby still there?
 
-*About 15 minutes.* Expected: 7 genres, then an object with `genre_id=8`. The next run: 8 genres, and `genre_id=9`.
+*About 20 minutes.*
 
 <details><summary>Solution</summary>
 
-```python
-from sqlmodel import Field, Session, SQLModel, create_engine, select
-
-
-class Genre(SQLModel, table=True):
-    genre_id: int | None = Field(default=None, primary_key=True)
-    name: str
-    short_name: str
-
-
-engine = create_engine("sqlite:///VanityFair02.db")
-
-with Session(engine) as session:
-    for genre in session.exec(select(Genre)).all():
-        print(genre.genre_id, genre.name, genre.short_name)
-
-    documentary = Genre(name="documentary", short_name="DOC")
-    session.add(documentary)
-    session.commit()
-    session.refresh(documentary)
-    print(documentary)
+```sql
+    nickname       TEXT    NULL,                  -- database/create-tables.sql
 ```
 
-</details>
+```python
+    nickname: str | None = None                   # models/actor.py, after date_of_birth
 
-Note:
-create_all is not needed: the table exists already. Afterwards python create_databases.py removes the new genres.
+        nickname=row["nickname"],                 # services/actor_service.py, to_actor()
+
+        "UPDATE actor SET first_name = ?, last_name = ?, country_code = ?, date_of_birth = ?, nickname = ? WHERE actor_id = ?",
+        (actor.first_name, actor.last_name, actor.country_code, date_of_birth, actor.nickname, actor.id),
+
+    nickname: Annotated[str, Form()] = "",        # pages/actor_detail.py, a parameter of save()
+    actor.nickname = nickname
+```
+
+```html
+<div><span>nickname: </span>{{ selected_actor.nickname or "" }}</div>
+<input name="nickname" value="{{ selected_actor.nickname or '' }}" placeholder="Nickname">
+```
+
+- Without deleting `actors.db` the page stops with *no such column: nickname*: the tables are created only when the file is made.
+
+</details>
 
 ---
 
@@ -662,9 +604,9 @@ create_all is not needed: the table exists already. Afterwards python create_dat
 - `python create_databases.py` builds the course databases from their scripts.
 - SQLite: flexible types, dates as texts, a `PRAGMA` for foreign keys, a modest `ALTER TABLE`.
 - The module `sqlite3`: `connect`, `execute`, fetch, `commit`. Values go into a statement only as **parameters**.
-- **SQLModel** maps a class to a table and objects to rows. `echo=True` shows the SQL that it writes.
+- In the **web application** the services send the SQL: `query()` reads, `change()` changes. The DBMS guards the rules, and a refused change becomes a message.
 
-Next: we write a RESTful service - and put a database behind it.
+The browser, the web application and the database together: the complete system of the course.
 
 ---
 
@@ -684,7 +626,7 @@ The rules: every value is a parameter; the foreign keys are checked; every chang
 *About 40 minutes.* Check: `the` finds 4 films. A solution: [exercises/05-03-sqlite](https://github.com/kartelj/ekof_dss/tree/main/exercises/05-03-sqlite)
 
 Note:
-The solution uses sqlite3. A good extension for the fast students: the same program with SQLModel and three model classes, Movie, Genre and State.
+A good extension for the fast students: the same commands as the pages of a small web application, in the way of module 06.
 
 ---
 

@@ -46,4 +46,4 @@ To start again with the ten films, run `create_databases.py` again.
 - `find_one` returns `None` when the query finds no row: `fetchone()` gives `None` then.
 - The path of the database is built from the folder of the program (`Path(__file__).parent`), so the program
   works from whichever folder it is started.
-- A possible extension: the same program with SQLModel and three model classes - `Movie`, `Genre` and `State`.
+- A possible extension: the same commands as the pages of a small web application, in the way of module 06.

@@ -227,7 +227,7 @@ A **foreign key** is a column whose values are primary key values of another tab
 | 3 | De Niro | Robert | 1 | 1943-08-17 |
 
 Note:
-These are the first rows of the actors database, which the RESTful services use later in the course (06-python-rest-sqlite/02-rest-service-actors-db creates it).
+These are the first rows of the actors database, which the web application of module 06 uses (06-python-fastapi-sqlite/02-actors-countries-db creates it from its scripts).
 
 ---
 

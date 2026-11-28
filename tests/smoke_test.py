@@ -4,10 +4,8 @@ A quick check that every sample of the course still works.
     python tests/smoke_test.py
 
 The samples are copied to a temporary folder and run there, so nothing in the
-repository is changed. For every web application and RESTful service the test
-requests all the addresses that need no parameters and expects an answer without
-an error. The web applications of module 07 are tested together with their
-RESTful service, which is started on a free port.
+repository is changed. For every web application the test requests all the
+addresses that need no parameters and expects an answer without an error.
 
 The archives of the folder downloads must hold the current files of the samples
 (tools/make_zips.py makes them). The solutions of the assignments (the folder
@@ -20,13 +18,11 @@ Run it after changing the samples, or after upgrading the packages in requiremen
 
 import os
 import shutil
-import socket
 import sqlite3
 import subprocess
 import sys
 import tempfile
-import time
-import urllib.request
+from contextlib import closing
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -55,45 +51,19 @@ print(f"{len(paths)} addresses")
 """
 
 
-def free_port() -> int:
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
-
-
-def port_is_free(port: int) -> bool:
-    with socket.socket() as s:
-        return s.connect_ex(("127.0.0.1", port)) != 0
-
-
-def run(folder: Path, arguments: list[str], env: dict | None = None, typed: str = "") -> tuple[bool, str]:
+def run(folder: Path, arguments: list[str], typed: str = "") -> tuple[bool, str]:
     """
     Runs Python in the given folder; returns whether it succeeded, and the last line it printed.
     `typed` is what the user would type (one answer per line), for programs that call input().
     """
+    # UTF-8 also on Windows, where a program that prints Živojinović into a pipe would fail otherwise
+    env = dict(os.environ, PYTHONIOENCODING="utf-8")
     result = subprocess.run(
-        [sys.executable, *arguments], cwd=folder, env=env, input=typed, capture_output=True, text=True, timeout=300
+        [sys.executable, *arguments], cwd=folder, env=env, input=typed, capture_output=True, text=True,
+        encoding="utf-8", timeout=300,
     )
     output = (result.stdout + result.stderr).strip().splitlines()
     return result.returncode == 0, output[-1] if output else ""
-
-
-def start_service(folder: Path, port: int) -> subprocess.Popen:
-    """Starts the application of the given folder with Uvicorn, and waits until it answers."""
-    process = subprocess.Popen(
-        [sys.executable, "-m", "uvicorn", "main:app", "--port", str(port)],
-        cwd=folder, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-    )
-    for _ in range(50):
-        time.sleep(0.2)
-        try:
-            urllib.request.urlopen(f"http://127.0.0.1:{port}/openapi.json", timeout=2)
-            return process
-        except OSError:
-            if process.poll() is not None:
-                break
-    process.kill()
-    raise RuntimeError(f"the service in {folder} did not start")
 
 
 def main() -> int:
@@ -131,29 +101,17 @@ def main() -> int:
         for script in [
             "05-python-db-sqlite/database/create_databases.py",
             "05-python-db-sqlite/01-sqlite-with-sql/main.py",
-            "05-python-db-sqlite/02-sqlite-with-model/main.py",
         ]:
             path = samples / script
             ok, details = run(path.parent, [path.name])
             results.append((script, "ok" if ok else "FAILED", "" if ok else details))
 
-        # --- web applications and RESTful services: every folder with a main.py that creates a FastAPI application
+        # --- web applications: every folder with a main.py that creates a FastAPI application
         applications = sorted(
             p.parent for p in samples.rglob("main.py") if "FastAPI(" in p.read_text(encoding="utf-8")
         )
         for folder in applications:
-            if folder.name == "web-app":
-                # a web application of the complete system needs its RESTful service
-                port = free_port()
-                service = start_service(folder.parent / "rest-service", port)
-                try:
-                    env = dict(os.environ, REST_SERVICE_URL=f"http://127.0.0.1:{port}/api")
-                    ok, details = run(folder, ["-c", CHECK_APPLICATION], env)
-                finally:
-                    service.terminate()
-                    service.wait()
-            else:
-                ok, details = run(folder, ["-c", CHECK_APPLICATION])
+            ok, details = run(folder, ["-c", CHECK_APPLICATION])
             record(folder, ok, details)
 
         # --- the solutions of the assignments: programs, with the answers they ask for
@@ -176,8 +134,9 @@ def main() -> int:
             (["05-01-relational-model/create-tables.sql", "05-01-relational-model/insert-data.sql"], ":memory:"),
             (["05-02-sql/screening.sql", "05-02-sql/queries.sql"], vanity_fair_02),
         ]:
+            # closing() closes the connection at the end: on Windows an open database file cannot be deleted
             try:
-                with sqlite3.connect(database) as connection:
+                with closing(sqlite3.connect(database)) as connection:
                     for script in scripts:
                         connection.executescript((exercises / script).read_text(encoding="utf-8"))
                 ok, details = True, ""
@@ -185,24 +144,11 @@ def main() -> int:
                 ok, details = False, f"{script}: {error}"
             results.append((f"exercises/{Path(scripts[0]).parent} (SQL)", "ok" if ok else "FAILED", details))
 
-        # --- applications and services
+        # --- applications
         for main in sorted(exercises.rglob("main.py")):
             if "FastAPI(" in main.read_text(encoding="utf-8"):
                 ok, details = run(main.parent, ["-c", CHECK_APPLICATION])
                 results.append((f"exercises/{main.parent.relative_to(exercises)}", "ok" if ok else "FAILED", details))
-
-        # the client of the films service calls the address localhost:8001
-        client = "exercises/06-02-fastapi-rest/client.py"
-        if port_is_free(8001):
-            service = start_service(exercises / "06-02-fastapi-rest", 8001)
-            try:
-                ok, details = run(exercises / "06-02-fastapi-rest", ["client.py"])
-            finally:
-                service.terminate()
-                service.wait()
-            results.append((client, "ok" if ok else "FAILED", "" if ok else details))
-        else:
-            results.append((client, "skipped", "the port 8001 is in use"))
 
     # --- the downloads: every archive of the folder downloads must hold the current files of its samples
     check = subprocess.run([sys.executable, str(ROOT / "tools" / "make_zips.py"), "--check"], capture_output=True, text=True)
