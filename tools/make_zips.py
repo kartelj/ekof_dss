@@ -30,6 +30,8 @@ DOWNLOADS = ROOT / "downloads"
 SKIPPED_FOLDERS = {"__pycache__", ".venv", "venv", ".pytest_cache"}
 SKIPPED_FILES = {".DS_Store", "Thumbs.db", ".env"}
 SKIPPED_SUFFIXES = {".db", ".db-journal", ".sqlite3", ".pyc"}
+# text files are put into the archive with the line endings of git (LF), also from a Windows working copy
+TEXT_SUFFIXES = {".py", ".html", ".css", ".js", ".md", ".txt", ".sql", ".json", ".svg"}
 DATE = (2026, 1, 1, 0, 0, 0)  # the same date for every file: the archive depends only on the files
 
 
@@ -102,7 +104,10 @@ def contents(folder: Path) -> dict[str, bytes]:
             and path.name not in SKIPPED_FILES
             and path.suffix not in SKIPPED_SUFFIXES
         ):
-            files[relative.as_posix()] = path.read_bytes()
+            data = path.read_bytes()
+            if path.suffix in TEXT_SUFFIXES:
+                data = data.replace(b"\r\n", b"\n")
+            files[relative.as_posix()] = data
     packages = requirements(folder)
     if packages:  # the programs of module 02 need none
         files["requirements.txt"] = packages.encode("utf-8")
