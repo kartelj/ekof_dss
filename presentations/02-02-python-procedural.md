@@ -6,33 +6,26 @@ Developing Software Solutions
 
 ## From the introduction to the details
 
-- The introduction to Python (lecture 02-01) ran small programs in the terminal. This lecture goes through the procedural part of the language in more detail.
-- **Procedural programming**: a program is a sequence of statements, organised into functions. Classes and objects come in the next lecture.
-- The examples come from the sample application of this module. It is started with `python main.py` in the folder `03-python-fastapi` (the archive of the module), and opened at `http://localhost:8000`.
-- What its pages write with `print()` appears in that terminal. Sample: `pages/append_clear.py`
+- The introduction to Python (lecture 02-01) ran small programs in the terminal. This lecture goes through the procedural part of the language in more detail - still in the terminal.
+- **Procedural programming**: a program is a sequence of statements, organised into functions. At the end come **data classes**, for records with named fields.
+- The samples are small programs in the folder `02-python-procedural` (the archive of the same name). A program is started by its name: `python 06_loops.py`.
+- Then come the web applications: the next lecture is about FastAPI.
 
 Note:
-With an activated virtual environment the command is python on every system. Without one it may be python3 (macOS, Linux) or py (Windows).
-The samples: start the application, open http://localhost:8000 and keep the terminal visible. Every "Sample:" line on the following slides names the Python file of one page. Today we read only the plain Python in those files; the routes, the forms and the templates belong to the lecture about FastAPI and Jinja2.
-The topics that the introduction already showed - variables, if, loops, lists, dictionaries, functions - come back here with more detail and with the pages of the application. They can be taken faster.
+The command may be python3 (macOS, Linux) or py (Windows) instead of python.
+Every "Sample:" line on the following slides names one program of the folder. Open the folder in VS Code, and start the programs in its terminal.
+The topics that the introduction already showed - variables, if, loops, lists, dictionaries, functions - come back here with more detail. They can be taken faster.
 
 ---
 
-## The sample application at work
+## The samples at work
 
-<div class="columns"><div>
+![The terminal of VS Code: python 06_loops.py asks for n, the answer 10 gives the factorial 3628800 three times - with while, with while True and with for - and the last line 9 25; a second run with the answer 0 gives 1 three times](images/python-loops-terminal.png)
 
-![The page Factorial of the sample application at the address localhost:8000/while-loop-factorial/count-forward?num=10: the argument 10, three buttons Factorial, and the result 3628800](images/python-factorial-page.png)
+- `06_loops.py` calculates the factorial in three ways - the loops of this lecture - and asks for `n` with `input()`.
+- Start it twice: with 10, and with 0. All three loops give the same result - for 0 as well, which is not a matter of course.
 
-</div><div>
-
-![The terminal in which python main.py runs: the messages of Uvicorn at the start, then the lines that the function wrote with print() - factorial_by_count_forward, Argument: 10, Result: 3628800 - and a line for the request](images/python-factorial-terminal.png)
-
-</div></div>
-
-- The page *Factorial W* after the argument 10 and the first button. The browser shows the page; the terminal shows what the function wrote with `print()`, and a line for every request.
-
-Sample: `pages/while_loop_factorial.py`
+Sample: `06_loops.py`
 
 ---
 
@@ -52,10 +45,10 @@ print("Done.")                       # not indented, so not a part of the block
 - There are no braces around a block, as there are in CSS. The indentation alone shows where the block begins and ends.
 - The convention is 4 spaces for each level. Wrong indentation is an error - or a different program.
 
-Sample: `pages/hello_world.py`
+Sample: `01_statements.py`
 
 Note:
-A long statement may continue on the following lines if it is written inside parentheses - see the function multiply_2 in pages/operations.py.
+A long statement may continue on the following lines if it is written inside parentheses - see total_price in 01_statements.py.
 
 ---
 
@@ -78,7 +71,7 @@ print(Total_Price)                     # NameError: name 'Total_Price' is not de
 - Python is **case sensitive**: `total_price` and `Total_Price` are two different names.
 
 Note:
-On the following slides a comment after print() shows what that statement writes. Every sample file begins with a docstring that says what the page demonstrates.
+On the following slides a comment after print() shows what that statement writes. Every sample file begins with a docstring that says what the program demonstrates.
 
 ---
 
@@ -90,7 +83,7 @@ On the following slides a comment after print() shows what that statement writes
 - `=` is not the "equals" of mathematics: the right side is calculated first, and then the name on the left is attached to the result.
 - **Dynamic typing**: the type belongs to the value, not to the name. `type(count)` shows the type of the current value: `<class 'str'>`.
 
-Sample: `pages/incrementer.py`
+Sample: `02_numbers.py`
 
 Note:
 Giving a name a value of another type is allowed, but it makes a program hard to read. In practice one variable keeps one kind of value.
@@ -108,7 +101,7 @@ Giving a name a value of another type is allowed, but it makes a program hard to
 | `NoneType` | a single value that means "nothing" | `None` |
 
 - `True`, `False` and `None` begin with a capital letter.
-- `None` stands where a value is missing - for example, a result that could not be calculated. Sample: `pages/while_loop_factorial.py`
+- `None` stands where a value is missing - for example, an actor that could not be found. Sample: `13_data_classes.py`
 - Other types come from modules (`Decimal`) or hold many values (lists, tuples, dictionaries). We meet them later in this lecture.
 
 ---
@@ -130,10 +123,10 @@ quantity = "three"                # no error: the hints are not checked
 
 - A **type hint** tells which type we expect: `name: type` for a variable or for a parameter of a function, `-> type` for the result of a function.
 - Python does not check the hints when the program runs. They are documentation for the reader, and editors use them to warn about mistakes.
-- The samples use hints in the first lines of their functions. Sample: `helpers/mathematics.py`
+- The samples use hints in the first lines of their functions. Sample: `helpers/mathematics.py`, `07_functions.py`
 
 Note:
-Two hints from the samples that need a word of explanation: `list[float]` is a list of numbers, and `int | None` is a whole number or None.
+Two hints from the samples that need a word of explanation: `list[float]` is a list of numbers, and `Actor | None` is an actor or None.
 
 ---
 
@@ -152,13 +145,13 @@ price = Decimal("19.99")
 print(price * 3)                            # 59.97
 ```
 
-- An `int` has **no upper limit**: a number takes as much memory as it needs. Sample: `pages/while_loop_factorial.py` - try 30, then 100.
+- An `int` has **no upper limit**: a number takes as much memory as it needs. Sample: `06_loops.py` - try 30, then 100.
 - A `float` keeps about 15-16 significant digits, in binary form. Most decimal fractions, such as 0.1, have no exact binary form, so small errors appear. Do not compare `float` values with `==`.
-- A `Decimal` calculates with decimal digits, as we do on paper. It is the right type for money. Create it from a text, not from a `float`. Sample: `pages/decrementer.py`
+- A `Decimal` calculates with decimal digits, as we do on paper. It is the right type for money. Create it from a text, not from a `float`. Sample: `02_numbers.py`
 
 Note:
-In many languages whole numbers have a fixed size, usually 64 bits; 20! is the largest factorial that fits into 64 bits. Python has no such limit. On the factorial page 1000 still works (2568 digits). For 2000 the page shows an error: the number is calculated, but by default Python refuses to turn an int with more than 4300 digits into text.
-Decimal(0.1) would take over the error of the float - that is why the sample writes Decimal("0.5"). Decimal and float cannot be mixed in one expression (TypeError); Decimal and int can. For display, a float is rounded: round(x, 2), or the format :.2f of an f-string.
+In many languages whole numbers have a fixed size, usually 64 bits; 20! is the largest factorial that fits into 64 bits. Python has no such limit. In 06_loops.py 1000 still works (2568 digits). For 2000 the program stops with an error: the number is calculated, but by default Python refuses to turn an int with more than 4300 digits into text.
+Decimal(0.1) would take over the error of the float - that is why we write Decimal("0.1"). Decimal and float cannot be mixed in one expression (TypeError); Decimal and int can. For display, a float is rounded: round(x, 2), or the format :.2f of an f-string.
 
 ---
 
@@ -176,7 +169,7 @@ Decimal(0.1) would take over the error of the float - that is why the sample wri
 - `x += 2` is a shorter way to write `x = x + 2`. The same works with `-=`, `*=`, `/=` and the other operators.
 - There are no operators `++` and `--`: we write `x += 1` and `x -= 1`.
 
-Sample: `pages/incrementer.py`, `pages/inc_dec.py`, `pages/operations.py`
+Sample: `02_numbers.py`
 
 ---
 
@@ -198,10 +191,10 @@ print(18 <= age < 65)                    # True     the same as: 18 <= age and a
 - The comparison operators are `==`, `!=`, `<`, `<=`, `>` and `>=`. The result of a comparison is a `bool`.
 - The logical operators are words: `and`, `or`, `not`.
 
-Sample: `pages/function_guessing.py` - `return game_started and not user_lost`
+Sample: `09_guessing.py` - `while guesses_so_far < max_guesses and not user_won:`
 
 Note:
-A bool can be kept in a variable like any other value: pages/while_loop_power.py remembers whether the exponent is negative (exponent_is_negative = True) and tests it later with "if not exponent_is_negative:".
+A bool can be kept in a variable like any other value: the function power of helpers/mathematics.py remembers whether the exponent is negative (exponent_is_negative = True) and tests it later with "if not exponent_is_negative:".
 
 ---
 
@@ -261,7 +254,7 @@ print("Hello world!!!\nGoodbye.")            # \n starts a new line: two lines a
 - A string (`str`) is a text between quotes. It may contain the letters of any alphabet: `"Београд"`.
 - The backslash begins an **escape sequence**: `\n` is a new line, `\t` a tab, `\"` a quote, `\\` the backslash itself.
 
-Sample: `pages/hello_world.py` - every line of the message ends with `"\n"`
+Sample: `03_texts.py`
 
 ---
 
@@ -282,7 +275,7 @@ print("Total: " + str(price * quantity))         # Total: 3748.5 - without an f-
 - An **f-string** has the letter `f` in front of the first quote. Every `{expression}` in it is replaced by the value of the expression.
 - A format may follow after a colon: `:.2f` shows two decimals, `:,.2f` also separates the thousands.
 
-Sample: `pages/operations.py` - the same message is built with `+` in `plus_2` and with an f-string in `minus_2`
+Sample: `03_texts.py`
 
 ---
 
@@ -317,12 +310,12 @@ print("Total: " + 15)           # TypeError: can only concatenate str (not "int"
 
 - `int()` makes a whole number out of a text, `float()` a number with decimals. `str()` makes a text out of any value.
 - Python does not guess what we meant: a text and a number cannot be added.
-- Everything that a user types - in the terminal or into a form on a web page - reaches the program as **text**. It has to be converted before we calculate with it.
+- Everything that a user types - in the terminal, and later into a form of a web page - reaches the program as **text**. It has to be converted before we calculate with it.
 
 ![What a user types - in a form or in the terminal - is always a text: int("12") turns the text "12" into the whole number 12, float("2.5") turns the text "2.5" into the number 2.5, and str() turns a number back into a text](images/python-text-number.svg)
 
 Note:
-In a program that runs in the terminal, input() reads one line typed by the user - as a text. In this course the input comes from the forms of web pages.
+In a program that runs in the terminal, input() reads one line typed by the user - as a text. Later in the course the input comes from the forms of web pages, and the same rule holds.
 
 ---
 
@@ -343,10 +336,12 @@ ValueError: invalid literal for int() with base 10: 'abc'
 
 - The program stops in line 2. The last line of the message names the error (`ValueError`) and its cause; the lines above it tell where it happened.
 - `int("12.5")` and `float("12,5")` fail in the same way: a whole number has no decimals, and the decimal sign is a point, not a comma.
-- In the sample application FastAPI does the conversion, guided by the type hints (`num: int`). When it fails, the page **Invalid input** is shown. Sample: `pages/while_loop_factorial.py`
+- How a program catches such an error itself, with `try` - `except`, was shown in the introduction (`10_errors.py` of `02-python-intro`).
+
+Sample: `04_convert.py` - type `12`, then `abc`, then `2.5`
 
 Note:
-Demo: type abc, and then 2.5, as the argument of the factorial. The page says "num: Input should be a valid integer, unable to parse string as an integer". On the page Min Max 5 try 1,5 instead of 1.5. The message on the slide is the one written by Python 3.13 and 3.14; Python 3.12 adds a line of ^ characters that marks the place of the error. How a program catches such an error itself (try - except) is a topic of the next lecture.
+The message on the slide is the one written by Python 3.13 and 3.14; Python 3.12 adds a line of ^ characters that marks the place of the error. In the web applications of the next module FastAPI does the conversion, guided by the type hints (num: int), and shows a page Invalid input when it fails.
 
 ---
 
@@ -416,10 +411,10 @@ else:
 relation = "less than" if number < 100 else "not less than"
 ```
 
-Sample: `pages/operations.py`, `pages/min_max.py`
+Sample: `05_branching.py`
 
 Note:
-operations.py shows four forms: three separate if statements (all three conditions are always checked), if - elif - else, the same with f-strings, and a conditional expression. min_max.py finds the smallest of five numbers with a series of if statements.
+Three separate if statements would check all three conditions every time; if - elif - else stops at the first true one.
 
 ---
 
@@ -442,7 +437,7 @@ match shape:
 - One case can list several values: `case "square" | "rectangle":`
 - `match` is available from Python 3.10 on.
 
-Sample: `pages/geometry.py` (with `if` - `elif` - `else`), `pages/geometry_2.py` (with `match`)
+Sample: `05_branching.py`
 
 ---
 
@@ -511,7 +506,7 @@ print(fact)             # 120, which is 1 * 2 * 3 * 4 * 5
 - The condition is checked **before** every repetition. If it is false at the very beginning, the block is not executed at all: for `n = 0` the result is 1.
 - Something in the block has to change the condition. Otherwise the loop is endless, and only Ctrl+C stops the program.
 
-Sample: `pages/while_loop_factorial.py`, `pages/while_loop_power.py`
+Sample: `06_loops.py`
 
 ---
 
@@ -533,10 +528,10 @@ print(fact)             # 120
 - The condition is checked at the **end** of the block, so the block is always executed at least once.
 - Many languages have a special statement for such a loop (*do - while*). Python does not - this is how it is written.
 
-Sample: `pages/do_while_loop_factorial.py`, `pages/do_while_loop_power.py`
+Sample: `06_loops.py`
 
 Note:
-"At least once" has a price: in the sample, the version that counts backward needs a separate if for n = 0, because its block would multiply by 0.
+"At least once" has a price: for n = 0 the block runs once and multiplies by 1, which happens to give the right result. A loop that counted backward, from n down to 1, would multiply by 0 - it needs a separate if for n = 0.
 
 ---
 
@@ -567,7 +562,7 @@ print(fact)                     # 120
 
 - `for` gives the variable the values of a sequence, one after another, and executes the block for each of them.
 
-Sample: `pages/for_loop_factorial.py`, `pages/for_loop_power.py`
+Sample: `06_loops.py`
 
 ---
 
@@ -589,6 +584,8 @@ print(n, total)           # 9 25    (25 is 1 + 3 + 5 + 7 + 9)
 - `break` leaves the loop at once. The program goes on with the first statement after the loop.
 - `continue` ends only the current repetition: the loop goes on with the next one.
 - Both work in `while` and in `for` loops, and they are almost always inside an `if`.
+
+Sample: `06_loops.py`
 
 ---
 
@@ -668,7 +665,7 @@ print(fact(3) + fact(4))      # 30
 - `return` ends the function and gives the result back to the place of the call.
 - A function without `return` gives back `None`. The docstring tells what the function does.
 
-Sample: `pages/function_factorial.py`, `pages/function_guessing.py`
+Sample: `07_functions.py`, `09_guessing.py`
 
 ---
 
@@ -689,9 +686,9 @@ print(power(exp=3, the_base=2))    # 8.0    keyword arguments: by name, in any o
 ```
 
 - A parameter with a **default value** may be left out in the call. Such parameters are written after the others.
-- A **keyword argument** names its parameter: `render(request, num=0, result=1)`. Such a call is easier to read.
+- A **keyword argument** names its parameter: `power(exp=3, the_base=2)`. Such a call is easier to read.
 
-Sample: `pages/function_power.py`, `pages/function_factorial.py` (the function `render`)
+Sample: `07_functions.py`
 
 ---
 
@@ -715,6 +712,8 @@ print(vat)                            # NameError: name 'vat' is not defined
 - A variable that is assigned outside of all functions is **global**. It exists as long as the program runs, and every function of the file can read it.
 - Two functions can use the same local name: each of them has its own variable.
 
+Sample: `08_global.py`
+
 ---
 
 ## Local variables live only during the call
@@ -728,7 +727,7 @@ print(vat)                            # NameError: name 'vat' is not defined
 ## The statement global
 
 ```python
-current_count = 42                    # a global variable keeps the state of the page
+current_count = 42                    # a global variable keeps the state of the program
 
 
 def increment_count():
@@ -742,43 +741,40 @@ print(current_count)                  # 44
 ```
 
 - An assignment inside a function creates a local variable - unless the name is declared with `global`. Without that line, this function stops with an `UnboundLocalError`.
-- A page of the sample application is made of functions: one shows the page, another is executed when a button is pressed. What has to survive between two clicks is kept in a global variable.
+- What has to survive between two calls of the functions is kept in a global variable. The web applications of the next module remember a value between two clicks in the same way.
 
-Sample: `pages/incrementer.py`, `pages/hello_world.py`, `pages/function_guessing.py`
+Sample: `08_global.py`
 
 Note:
-In incrementer.py the function show() only reads current_count, so it needs no global statement; increment_count() assigns to it, so it does. The state is kept in the memory of the running application: it is shared by all visitors, and it is lost when the application is restarted. Later in the course the data moves to a database.
+In 08_global.py the function show_count() only reads current_count, so it needs no global statement; increment_count() assigns to it, so it does. The state is kept in the memory of the running program: it is lost when the program ends. Later in the course the data moves to a database.
 
 ---
 
 <!-- .slide: class="exercise" -->
-## Exercise 5: a Reset button
+## Exercise 5: a Reset command
 
-Work in a copy of the folder `03-python-fastapi` - e.g. unzip `03-python-fastapi.zip` once more, into another folder.
+Work in a copy of `08_global.py`.
 
-1. In `pages/incrementer.py`, add a function for `POST /incrementer/reset`. It sets `current_count` back to 0 and redirects to `/incrementer` - like `increment_count`.
-2. In `templates/incrementer.html`, add a second form, with a button *Reset* that sends a POST to that address.
-3. Start the application, press *Increase* three times, then *Reset*: the page shows `Current count: 0`.
+1. Add a function `reset_count()`. It sets `current_count` back to 0.
+2. Add the command `r` to the loop, which calls it, and show it in the question: `[i]ncrease, [r]eset, [s]how, [q]uit: `.
+3. Start the program, type `i` three times, then `r` and `s`: the program writes `Current count: 0`.
 4. Remove the line `global current_count` from your function, and try again. What happens now - and why?
 
-*About 15 minutes.*
+*About 10 minutes.*
 
 <details><summary>Solution</summary>
 
 ```python
-@router.post("/incrementer/reset")
 def reset_count():
     global current_count
-
     current_count = 0
-
-    return RedirectResponse("/incrementer", status_code=status.HTTP_303_SEE_OTHER)
 ```
 
-```html
-<form action="/incrementer/reset" method="post">
-    <button class="btn btn-outline-secondary">Reset</button>
-</form>
+```python
+    command = input("[i]ncrease, [r]eset, [s]how, [q]uit: ")
+    ...
+    elif command == "r":
+        reset_count()
 ```
 
 - Without `global` there is no error, but the count is not reset: `current_count = 0` creates a local variable, which disappears when the function returns.
@@ -792,7 +788,7 @@ Step 4 is the point of the exercise: a quiet mistake, without any message. Compa
 
 ## Modules and packages
 
-- A **module** is a file with Python code: `helpers/mathematics.py`. A **package** is a folder that contains modules: `helpers`, `pages`.
+- A **module** is a file with Python code: `helpers/mathematics.py`. A **package** is a folder that contains modules: `helpers`.
 - A module **imports** what it needs from another module - in one of three forms:
 
 ```python
@@ -808,10 +804,10 @@ print(minimum([7, 5, 9]))                            # 5     function
 
 - With the name of the module in front (`mathematics.power`) we see where a function comes from, and two modules can use the same name without a conflict.
 
-Sample: `pages/list_iteration_module.py`, `pages/module_namespace_power.py`
+Sample: `10_modules.py`
 
 Note:
-Python looks for a module in the folder of the program that was started (main.py), then in the standard library and among the installed packages. That is why helpers and pages are found. A file named `__init__.py` marks a folder as a package; in the samples it holds only a docstring.
+Python looks for a module in the folder of the program that was started, then in the standard library and among the installed packages. That is why helpers is found when 10_modules.py is started in its folder. A file named `__init__.py` marks a folder as a package; in the samples it holds only a docstring.
 
 ---
 
@@ -826,7 +822,7 @@ Python looks for a module in the folder of the program that was started (main.py
 | `json` | reading and writing data in the JSON format | `json.loads(text)` |
 
 - The **standard library** is a large collection of modules that is installed together with Python. An `import` is all it takes.
-- Samples: `pages/geometry.py` (`math`), `pages/function_guessing.py` (`random`), `pages/decrementer.py` (`decimal`).
+- Samples: `05_branching.py` (`math`), `09_guessing.py` (`random`), `02_numbers.py` (`decimal`), `14_from_json.py` (`datetime`, `json`).
 - Other packages, such as FastAPI and Jinja2, are not a part of Python. They are installed with `pip`.
 
 Note:
@@ -842,7 +838,7 @@ Do not give your own file the name of a standard module (random.py, json.py): im
 - The elements are numbered from 0. The first one is `numbers[0]`, the last one is `numbers[len(numbers) - 1]` - or shorter, `numbers[-1]`.
 - An index that does not exist stops the program with an `IndexError`: `numbers[7]`.
 
-Sample: `pages/list_indexing.py`
+Sample: `11_lists.py`
 
 ---
 
@@ -866,7 +862,7 @@ zeros = [0.0] * 5         # [0.0, 0.0, 0.0, 0.0, 0.0]
 - A slice is a new list. The original list stays as it was.
 - Unlike a string, a list is **mutable**: its elements can be replaced, added and removed.
 
-Sample: `pages/list_indexing.py`
+Sample: `11_lists.py`
 
 ---
 
@@ -889,7 +885,7 @@ for i, s in enumerate(seasons):      # the index and the element together
 - `enumerate()` gives the index and the element at the same time.
 - A typical task: a variable collects the result while the loop goes through the list - a sum, the smallest element, a text.
 
-Sample: `pages/list_iteration.py`
+Sample: `11_lists.py`
 
 ---
 
@@ -912,7 +908,7 @@ print(average([120, 80, 200, 150]))      # 137.5
 - The function gets the list itself, not a copy: if it changes an element, the caller sees the change.
 - Python already has `len()`, `min()`, `max()`, `sum()` and `sorted()`. The module `helpers/list_helper.py` writes such functions by hand, to practise loops.
 
-Sample: `pages/list_iteration_function.py`, `pages/list_min_max_5.py`
+Sample: `11_lists.py`, `helpers/list_helper.py`
 
 ---
 
@@ -1000,9 +996,9 @@ print(f"The best shop: {best + 1} ({totals[best]})")
 ## Tuples
 
 ```python
-page = ("Hello world", "/hello-world")     # a tuple: values in parentheses, with commas
-print(page[0])                             # Hello world
-title, address = page                      # unpacking: one name for every element
+product = ("notebook", 1250.0)             # a tuple: values in parentheses, with commas
+print(product[0])                          # notebook
+name, price = product                      # unpacking: one name for every element
 
 
 def min_max(arr):
@@ -1017,7 +1013,7 @@ print(lowest, highest)                     # 24 96
 - It is used for a few values that belong together, and for functions with more than one result.
 - `enumerate()` gives tuples of the form (index, element).
 
-Sample: `templating.py` - the menu of the application is a list of tuples
+Sample: `12_tuples_dictionaries.py`
 
 ---
 
@@ -1038,7 +1034,9 @@ for key, value in forecast.items():
 
 - A **dictionary** (`dict`) holds pairs *key: value*, written in braces. A value is reached by its key, not by its position.
 - A key that is not in the dictionary gives a `KeyError`.
-- Data in the JSON format becomes dictionaries and lists (`sample-data/weather.json`). A page hands its values to the template as a dictionary: `{"message": message}`.
+- Data in the JSON format becomes dictionaries and lists: `json.loads(text)`.
+
+Sample: `12_tuples_dictionaries.py`, `sample-data/weather.json`
 
 ---
 
@@ -1086,6 +1084,177 @@ print(stock)
 
 ---
 
+## Data classes: a record with named fields
+
+```python
+from dataclasses import dataclass
+
+
+@dataclass
+class Actor:
+    first_name: str
+    last_name: str
+    imdb_mark: float = 0.0
+```
+
+- A dictionary accepts any key - and a mistyped key is noticed only later, somewhere else in the program. A **data class** says once which fields every record of one kind has, and of which type.
+- `@dataclass` written above `class Actor:` makes a new type, `Actor`, from the list of fields. By convention its name begins with a capital letter.
+- A field is written like a variable with a type hint. A default value makes the field optional.
+
+Sample: `13_data_classes.py`
+
+Note:
+A class can hold more than fields - functions of its own (methods), and rules for its values. This course needs only data classes: a class that describes data.
+
+---
+
+## Objects of a data class
+
+```python
+star = Actor("John", "Goodman", 9.7)                                    # in the order of the fields
+other = Actor(last_name="De Niro", first_name="Robert", imdb_mark=9.4)  # by name, in any order
+
+print(other.first_name)                        # Robert    a field is read with a dot ...
+other.imdb_mark = 9.5                          # ... and changed
+print(other)                                   # Actor(first_name='Robert', last_name='De Niro', imdb_mark=9.5)
+print(star == Actor("John", "Goodman", 9.7))   # True      the fields are compared
+```
+
+- `Actor(...)` is called like a function. It makes an **object** of the class: one actor, with its own values.
+- A field of an object is reached with a dot. The templates of the web applications use the same dot: `{{ actor.first_name }}`.
+- A wrong name is an error at once: `Actor(frist_name="Kevin")` gives a `TypeError`, `star.frist_name` an `AttributeError`.
+
+Sample: `13_data_classes.py`
+
+Note:
+The whole messages: TypeError: Actor.__init__() got an unexpected keyword argument 'frist_name', and AttributeError: 'Actor' object has no attribute 'frist_name'. __init__ is the function that makes a new object; @dataclass writes it for us.
+
+---
+
+## A list of objects
+
+```python
+film_crew = [
+    Actor("John", "Goodman", 9.7),
+    Actor("Robert", "De Niro", 9.4),
+    Actor("Kevin", "Spacey", 9.6),
+    Actor("Franco", "Nero", 9.9),
+]
+
+total = 0
+for actor in film_crew:
+    total += actor.imdb_mark                   # a field of every object of the list
+print(f"The average: {total / len(film_crew):.2f}")      # The average: 9.65
+
+
+def find_actor(actors: list[Actor], last_name: str) -> Actor | None:
+    for actor in actors:
+        if actor.last_name == last_name:
+            return actor
+    return None                                # there is no such actor
+```
+
+- A list holds objects like any other values. A loop goes through them, and reads their fields.
+- A function that looks for an object returns it - or `None` if there is none. Its hint says both: `Actor | None`.
+
+Sample: `13_data_classes.py`
+
+---
+
+## From JSON to objects
+
+```python
+@dataclass
+class WeatherForecast:
+    date: datetime.date
+    temperature_c: int
+    summary: str
+
+
+forecasts = []
+for item in json.loads(text):              # item is a dictionary
+    forecast = WeatherForecast(
+        date=datetime.date.fromisoformat(item["date"]),    # the text "2026-10-05" becomes a date
+        temperature_c=item["temperature_c"],
+        summary=item["summary"],
+    )
+    forecasts.append(forecast)
+print(forecasts[0])     # WeatherForecast(date=datetime.date(2026, 10, 5), temperature_c=1, summary='Freezing')
+```
+
+- `json.loads` gives a list of dictionaries. The loop makes an object of the data class from each of them.
+- The actors application of module 04 reads its actors from a JSON file in the same way.
+
+Sample: `14_from_json.py`, `sample-data/weather.json`
+
+Note:
+text is the content of the file: (Path(__file__).parent / "sample-data" / "weather.json").read_text(encoding="utf-8") - the file in the folder of the program.
+
+---
+
+## Objects that we use
+
+- Every value in Python is an object. A text is an object of the class `str`, a list an object of the class `list`.
+- `city.upper()` and `numbers.append(288)` call **methods**: functions that belong to an object, called with a dot.
+- The libraries of the next modules give us objects as well: the application `app` of FastAPI, a request, a connection to a database. We use them with the dot - and the only classes we write ourselves are data classes.
+
+---
+
+<!-- .slide: class="exercise" -->
+## Exercise 8: films on a shelf
+
+Write `films.py`:
+
+1. A data class `Film` with the fields `title`, `year` and `minutes`.
+2. A list of four films: *Fargo* (1996, 98 minutes), *Amélie* (2001, 122), *Heat* (1995, 170), *Delicatessen* (1991, 99).
+3. Write every film made after 1995. Then write the longest film: a function `longest(films)` returns it.
+
+```text
+Fargo (1996)
+Amélie (2001)
+The longest: Heat (170 minutes)
+```
+
+*About 10 minutes.*
+
+<details><summary>Solution</summary>
+
+```python
+from dataclasses import dataclass
+
+
+@dataclass
+class Film:
+    title: str
+    year: int
+    minutes: int
+
+
+def longest(films: list[Film]) -> Film:
+    result = films[0]
+    for film in films:
+        if film.minutes > result.minutes:
+            result = film
+    return result
+
+
+films = [
+    Film("Fargo", 1996, 98),
+    Film("Amélie", 2001, 122),
+    Film("Heat", 1995, 170),
+    Film("Delicatessen", 1991, 99),
+]
+for film in films:
+    if film.year > 1995:
+        print(f"{film.title} ({film.year})")
+best = longest(films)
+print(f"The longest: {best.title} ({best.minutes} minutes)")
+```
+
+</details>
+
+---
+
 ## Summary
 
 - A Python program is a text file. The interpreter executes its statements one by one, and the indentation marks the blocks.
@@ -1094,8 +1263,9 @@ print(stock)
 - `if` and `match` choose what is executed; `while` and `for` repeat it.
 - A function is a named piece of a program, with parameters and a result. Modules and packages keep the functions in order.
 - Lists, tuples and dictionaries hold many values under one name.
+- A **data class** describes a record with named fields. `Actor(...)` makes an object, and a dot reaches its fields: `actor.first_name`.
 
-Next lecture: classes and objects.
+Next: web applications with FastAPI.
 
 ---
 
@@ -1109,7 +1279,7 @@ A shop writes every sale into a journal: `2026-10-01;notebook;3;1250.00` - the d
     - `quantities(sales)` and `amounts(sales)` return dictionaries: the pieces sold, and the quantity times the price, added up for every product.
 2. A program `report.py` imports the module and writes the lines that are not valid, with their numbers. Then it writes a table of the products in alphabetical order, the total, and the product with the most pieces sold.
 
-*About 45 minutes.* The solution: [exercises/03-02-python-procedural](https://github.com/kartelj/ekof_dss/tree/main/exercises/03-02-python-procedural)
+*About 45 minutes.* The solution: [exercises/02-02-python-procedural](https://github.com/kartelj/ekof_dss/tree/main/exercises/02-02-python-procedural)
 
 ---
 

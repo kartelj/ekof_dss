@@ -97,6 +97,27 @@ def main() -> int:
             ok, details = run(intro, [script], typed=typed)
             results.append((f"02-python-intro/{script}", "ok" if ok else "FAILED", "" if ok else details))
 
+        # --- the programs of the lecture on procedural programming
+        procedural = samples / "02-python-procedural"
+        for script, typed in [
+            ("01_statements.py", ""),
+            ("02_numbers.py", ""),
+            ("03_texts.py", ""),
+            ("04_convert.py", "12\n"),
+            ("05_branching.py", "150\ncircle\n2\n\n"),
+            ("06_loops.py", "10\n"),
+            ("07_functions.py", ""),
+            ("08_global.py", "i\ni\ns\nq\n"),
+            ("09_guessing.py", "50\n" * 7),
+            ("10_modules.py", ""),
+            ("11_lists.py", ""),
+            ("12_tuples_dictionaries.py", ""),
+            ("13_data_classes.py", ""),
+            ("14_from_json.py", ""),
+        ]:
+            ok, details = run(procedural, [script], typed=typed)
+            results.append((f"02-python-procedural/{script}", "ok" if ok else "FAILED", "" if ok else details))
+
         # --- programs that are not web applications
         for script in [
             "05-python-db-sqlite/database/create_databases.py",
@@ -121,8 +142,7 @@ def main() -> int:
         for script, path, typed in [
             ("02-01-python-intro/exam_results.py", exercises / "02-01-python-intro/exam_results.py",
              "Ana\n93\nMarko\nabc\n47\nIvana\n78\n\n"),
-            ("03-02-python-procedural/report.py", exercises / "03-02-python-procedural/report.py", ""),
-            ("03-03-python-oop/cinema.py", exercises / "03-03-python-oop/cinema.py", ""),
+            ("02-02-python-procedural/report.py", exercises / "02-02-python-procedural/report.py", ""),
             ("05-03-sqlite/film_catalogue.py", vanity_fair_02_folder / "film_catalogue.py", "l\nq\n"),
         ]:
             ok, details = run(path.parent, [path.name], typed=typed)

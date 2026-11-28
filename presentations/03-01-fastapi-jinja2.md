@@ -111,7 +111,7 @@ Sample: `04-python-fastapi-actors/02-actors-display/main.py` (shortened)
 
 Note:
 Left out: the import of uvicorn, the line that mounts the static files, and the two lines at the end that start the server.
-The students do not have to understand every line now. The basics of the language were shown in the introduction to Python; the next two lectures go into the details.
+The students do not have to understand every line now. The language itself was shown in the two lectures of module 02; this lecture adds the web application around it.
 
 ---
 
@@ -820,7 +820,7 @@ Sample: `03-python-fastapi/pages/incrementer.py`
 Note:
 Demonstration: open the page in two different browsers - both show and change the same number.
 With reload=True every saved change of a .py file restarts the program, and the counter is 42 again.
-Variables and the word global are explained in the next lecture.
+Global variables and the word global were explained in the lecture on procedural programming (08_global.py).
 
 ---
 
@@ -1097,7 +1097,7 @@ app.include_router(greeting.router)
 - `GET` asks, `POST` changes - and then redirects to a `GET`.
 - The server does not remember by itself: the state lives in variables of the program, later in services and in a database.
 
-Next lecture: the Python language in more detail.
+Next: the actors application of module 04, built step by step with the ideas of this lecture.
 
 Note:
 Things to try, with the application 03-python-fastapi running:

@@ -1,7 +1,7 @@
 # Assignment: a report of the sales
 
 The assignment at the end of the lecture *Python: procedural programming*
-(`presentations/03-02-python-procedural.md`), and its solution: `sales.py` and `report.py`.
+(`presentations/02-02-python-procedural.md`), and its solution: `sales.py` and `report.py`.
 
 ## The task
 

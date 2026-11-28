@@ -26,7 +26,7 @@ After the course, students are able to
 - explain the basic components of information systems development and how the web works;
 - write programs in Python;
 - build dynamic web sites and applications with FastAPI, an open-source web framework for Python;
-- use a programming model organized around objects, and apply modular programming;
+- describe data with simple classes (data classes), and apply modular programming;
 - store data in a relational database and work with it from a program;
 - build a complete system: a web application that keeps its data in a database.
 
@@ -35,8 +35,8 @@ After the course, students are able to
 | Module | Topic | Lectures | Samples | Download |
 |---|---|---|---|---|
 | 01 | The web: HTTP, HTML, CSS, Bootstrap | 4 | [01-html-css-bootstrap](teaching-samples/01-html-css-bootstrap/) | [01-html-css-bootstrap.zip](https://kartelj.github.io/ekof_dss/downloads/01-html-css-bootstrap.zip) |
-| 02 | Introduction to Python | 1 | [02-python-intro](teaching-samples/02-python-intro/) | [02-python-intro.zip](https://kartelj.github.io/ekof_dss/downloads/02-python-intro.zip) |
-| 03 | Web applications with FastAPI, and the Python language in detail | 3 | [03-python-fastapi](teaching-samples/03-python-fastapi/) | [03-python-fastapi.zip](https://kartelj.github.io/ekof_dss/downloads/03-python-fastapi.zip) |
+| 02 | Python: the basics, and procedural programming | 2 | [02-python-intro](teaching-samples/02-python-intro/), [02-python-procedural](teaching-samples/02-python-procedural/) | [02-python-intro.zip](https://kartelj.github.io/ekof_dss/downloads/02-python-intro.zip), [02-python-procedural.zip](https://kartelj.github.io/ekof_dss/downloads/02-python-procedural.zip) |
+| 03 | Web applications with FastAPI and Jinja2 | 1 | [03-python-fastapi](teaching-samples/03-python-fastapi/) | [03-python-fastapi.zip](https://kartelj.github.io/ekof_dss/downloads/03-python-fastapi.zip) |
 | 04 | One application, built step by step | - | [04-python-fastapi-actors](teaching-samples/04-python-fastapi-actors/) | [04-python-fastapi-actors.zip](https://kartelj.github.io/ekof_dss/downloads/04-python-fastapi-actors.zip) |
 | 05 | Databases: the relational model, SQL, SQLite | 3 | [05-python-db-sqlite](teaching-samples/05-python-db-sqlite/) | [05-python-db-sqlite.zip](https://kartelj.github.io/ekof_dss/downloads/05-python-db-sqlite.zip) |
 | 06 | The complete system: web application + database | - | [06-python-fastapi-sqlite](teaching-samples/06-python-fastapi-sqlite/) | [06-python-fastapi-sqlite.zip](https://kartelj.github.io/ekof_dss/downloads/06-python-fastapi-sqlite.zip) |
@@ -58,33 +58,35 @@ CSS for the look, and Bootstrap - a ready-made style sheet - for pages that adap
 - Samples: [01-html-css-bootstrap](teaching-samples/01-html-css-bootstrap/) - static pages, shown by a small
   Python web server; download: [01-html-css-bootstrap.zip](https://kartelj.github.io/ekof_dss/downloads/01-html-css-bootstrap.zip)
 
-### 02 - Introduction to Python
+### 02 - Python
 
-The basics of the language, with small programs that run in the terminal: variables and types, input, decisions,
-loops, lists, dictionaries, functions, modules and errors. No previous programming is assumed.
+The language, with small programs that run in the terminal. First the basics: variables and types, input,
+decisions, loops, lists, dictionaries, functions, modules and errors - no previous programming is assumed.
+Then the same topics in more detail - procedural programming - and at the end data classes, for records with
+named fields.
 
-- Lecture: [Introduction to Python](presentations/02-01-python-intro.md)
+- Lectures:
+  [Introduction to Python](presentations/02-01-python-intro.md) ·
+  [Python: procedural programming](presentations/02-02-python-procedural.md)
 - Samples: [02-python-intro](teaching-samples/02-python-intro/) - eleven short programs, one topic each, and a
-  complete small program at the end; download: [02-python-intro.zip](https://kartelj.github.io/ekof_dss/downloads/02-python-intro.zip)
+  complete small program at the end; [02-python-procedural](teaching-samples/02-python-procedural/) - fourteen
+  programs in the order of the second lecture; download: [02-python-intro.zip](https://kartelj.github.io/ekof_dss/downloads/02-python-intro.zip),
+  [02-python-procedural.zip](https://kartelj.github.io/ekof_dss/downloads/02-python-procedural.zip)
 
 ### 03 - Web applications with FastAPI
 
 A web page made by a Python program, at the moment of the request: routes and functions with FastAPI,
-HTML templates with Jinja2, forms, and the state of an application. Then the language in more detail -
-procedural and object-oriented programming - shown through the pages of one sample application.
+HTML templates with Jinja2, forms, and the state of an application.
 
-- Lectures:
-  [Introduction to FastAPI and Jinja2](presentations/03-01-fastapi-jinja2.md) ·
-  [Python: procedural programming](presentations/03-02-python-procedural.md) ·
-  [Python: object-oriented programming](presentations/03-03-python-oop.md)
-- Samples: [03-python-fastapi](teaching-samples/03-python-fastapi/) - one web application with many small pages,
-  each page demonstrates one topic of the language; download: [03-python-fastapi.zip](https://kartelj.github.io/ekof_dss/downloads/03-python-fastapi.zip)
+- Lecture: [Introduction to FastAPI and Jinja2](presentations/03-01-fastapi-jinja2.md)
+- Samples: [03-python-fastapi](teaching-samples/03-python-fastapi/) - one web application with many small pages:
+  the Python of module 02, now in web pages; download: [03-python-fastapi.zip](https://kartelj.github.io/ekof_dss/downloads/03-python-fastapi.zip)
 
 ### 04 - One application, step by step
 
 *Vanity Fair*, a list of actors, built in 13 small steps: from an empty application to pages with navigation,
 components, services, adding, deleting and searching. Every step is a complete application.
-The lectures of module 03 explain the ideas that the steps use.
+The lecture of module 03 explains the ideas that the steps use.
 
 - Samples: [04-python-fastapi-actors](teaching-samples/04-python-fastapi-actors/); download: [04-python-fastapi-actors.zip](https://kartelj.github.io/ekof_dss/downloads/04-python-fastapi-actors.zip)
 

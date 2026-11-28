@@ -1,0 +1,8 @@
+[
+    {
+        "file": "python-loops-terminal.png",
+        "terminal": "$ python 06_loops.py\nn: 10\nwhile:      10! = 3628800\nwhile True: 10! = 3628800\nfor:        10! = 3628800\n9 25\n$ python 06_loops.py\nn: 0\nwhile:      0! = 1\nwhile True: 0! = 1\nfor:        0! = 1\n9 25",
+        "title": "Terminal - 02-python-procedural",
+        "width": 600
+    }
+]

@@ -7,7 +7,7 @@ class Actor:
     """
     The model: the data that the application keeps about one actor.
 
-    @dataclass writes the method __init__ for us, from the list of attributes below.
+    @dataclass makes the class from the list of fields below (see the lecture on procedural programming).
     """
 
     id: int

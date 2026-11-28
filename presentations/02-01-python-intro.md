@@ -937,8 +937,8 @@ The students did these steps in the first lecture (The course on your computer);
 
 ## Python in the rest of the course
 
+- The next lecture, **procedural programming**, goes deeper into the language - still in the terminal. It ends with **data classes**: records with named fields.
 - **Module 03**: web applications with **FastAPI**. A Python function answers a request from the browser, and a dictionary carries the values into an HTML template.
-- The lectures on **procedural** and **object-oriented** programming go deeper into the language, with the pages of the sample application.
 - **Module 04** builds one application step by step. **Modules 05 and 06** add a database to it.
 
 Everything in those modules is built from the pieces of this lecture: variables, decisions, loops, lists, dictionaries, functions and modules.
@@ -955,7 +955,7 @@ Everything in those modules is built from the pieces of this lecture: variables,
 - **Functions** give a piece of a program a name; **modules** keep functions in files.
 - An error message is read from the bottom up; `try` - `except` catches an error.
 
-Next: web applications with FastAPI.
+Next: Python in more detail - procedural programming.
 
 ---
 
