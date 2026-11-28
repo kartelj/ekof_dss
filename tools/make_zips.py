@@ -76,11 +76,10 @@ def requirements(folder: Path) -> str:
     lines = [f"{package:<18} # {needed[package]}" for package in sorted(needed, key=order.index)]
     return f"""# The Python packages of these samples. Install them once, in this folder:
 #
-#   python -m venv .venv
-#   .venv\\Scripts\\activate             (macOS:  source .venv/bin/activate)
-#   pip install -r requirements.txt
+#   python -m pip install -r requirements.txt          (macOS:  python3 -m pip ...)
 #
-# pip installs the newest versions that work with your Python (3.12 or newer).
+# pip installs the newest versions that work with your Python (3.12 or newer);
+# a package that is installed already is only checked.
 
 {chr(10).join(lines)}
 """

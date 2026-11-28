@@ -40,19 +40,15 @@ The same steps are repeated every time a page is shown. A button of a POST form 
 | **Uvicorn** | the web server program: it receives the requests and passes them to FastAPI |
 | **Jinja2** | a template engine: it fills HTML templates with values |
 
-Python is installed from `python.org`. The other three are Python *packages*, installed with `pip`:
+Python is installed from `python.org`. The other three are Python *packages*, installed with `pip` - once, in the first lecture:
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
-- A **virtual environment** (the folder `.venv`) keeps the packages of one project apart from the rest of the computer. It is created once, and activated in every new terminal.
-
 Note:
-The commands are typed in the folder of the samples of the module - 03-python-fastapi, from the archive 03-python-fastapi.zip of the course page - where the file requirements.txt is: once for every folder, as in the first lecture. It names the packages that the samples of the module need: FastAPI, Uvicorn, Jinja2, and python-multipart, which FastAPI needs for reading the data of forms. It has no versions: pip installs the newest versions that work with our Python (3.12 or newer).
-On macOS and Linux the first command is often python3. After the activation, python works everywhere.
+The packages are installed into Python itself, so they are there for every folder. The requirements.txt of the folder 03-python-fastapi (the archive 03-python-fastapi.zip of the course page) names the packages that the samples of the module need: FastAPI, Uvicorn, Jinja2, and python-multipart, which FastAPI needs for reading the data of forms. Running the line again does no harm: what is installed already is only checked.
+It has no versions: pip installs the newest versions that work with our Python (3.12 or newer). On macOS the command is python3 -m pip.
 A framework is a library that does the common work of one kind of programs. We do not call it: it calls our functions at the right moment.
 
 ---
@@ -214,7 +210,7 @@ def about(request: Request):
 </details>
 
 Note:
-Typical mistakes: the folder templates is not next to main.py (the page answers "Internal Server Error", the terminal says TemplateNotFound); the virtual environment is not activated (ModuleNotFoundError: No module named 'fastapi'); another application still runs on the port 8000 ("address already in use").
+Typical mistakes: the folder templates is not next to main.py (the page answers "Internal Server Error", the terminal says TemplateNotFound); the packages are not installed (ModuleNotFoundError: No module named 'fastapi'); another application still runs on the port 8000 ("address already in use").
 
 ---
 

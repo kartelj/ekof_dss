@@ -50,20 +50,17 @@ The first lecture shows these steps on slides (*The course on your computer*).
    you get its latest version.
 3. **Open the folder** in VS Code (*File - Open Folder...*: the folder with `requirements.txt` in it), and open
    a terminal (*Terminal - New Terminal*).
-4. **Install the packages**, once for every folder: create a virtual environment - a private place for the
-   packages - and install them:
+4. **Install the packages**, once - they go into Python itself, and every folder can use them:
 
 ```text
-python -m venv .venv
-source .venv/bin/activate          (on Windows:  .venv\Scripts\activate)
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
-The environment has to be activated (the second line) in every new terminal.
-On some systems the command is `python3` instead of `python`. If Windows PowerShell refuses to run the
-activation, type once `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`. The programs of module 02
-need no packages. The `requirements.txt` of an archive names only the packages that its module uses, without
-versions: pip installs their newest versions that work with your Python.
+On some systems the command is `python3` instead of `python`. The programs of module 02 need no packages.
+The `requirements.txt` of an archive names only the packages that its module uses, without versions: pip
+installs their newest versions that work with your Python. The next modules use the same packages; running the
+line again in their folders does no harm. If pip answers *externally-managed-environment* (macOS with Python
+from Homebrew, Linux), install Python from python.org and use that one.
 
 The whole course - lectures, all the samples and the solutions - is this repository: on GitHub the green button
 **Code**, then **Download ZIP**, or `git clone`. The samples are then in the folder `teaching-samples`.

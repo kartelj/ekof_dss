@@ -1,9 +1,7 @@
 # All the Python packages of the course - for working with the whole repository (Python 3.12 or newer).
 # A student needs only the requirements.txt of the archive of a module: it names the packages of that module.
 #
-#   python -m venv .venv
-#   source .venv/bin/activate        (Windows: .venv\Scripts\activate)
-#   pip install -r requirements.txt
+#   python -m pip install -r requirements.txt
 #
 # No versions: pip installs the newest versions that work with your Python.
 

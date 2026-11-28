@@ -15,7 +15,7 @@ Developing Software Solutions
 Samples: `02-python-intro.zip` from the page of the course - one small program for every topic. Unzip it, and open the folder `02-python-intro` in VS Code.
 
 Note:
-The samples of this lecture need only Python itself: no packages, no web server - so no .venv either.
+The samples of this lecture need only Python itself: no packages, no web server.
 Every "Sample:" line on the following slides names a file of the folder 02-python-intro. Start it during the lecture, and let the students change it.
 
 ---
@@ -913,25 +913,22 @@ Demonstration: add two items, type 12,5 as a price, show the list, type an unkno
 
 ---
 
-## Packages and virtual environments
+## Packages
 
 ```text
-python -m venv .venv
-source .venv/bin/activate          (Windows:  .venv\Scripts\activate)
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
-- A **package** is a library that does not come with Python: FastAPI, Jinja2, SQLModel ... `pip` installs packages from the Python Package Index.
-- A **virtual environment** - the folder `.venv` - keeps the packages of one project apart from the rest of the computer.
-- `requirements.txt` names the packages of a module; pip installs their newest versions. The environment is made once for every folder, and activated in every new terminal.
+- A **package** is a library that does not come with Python: FastAPI, Jinja2, Uvicorn ... `pip` installs packages from the Python Package Index.
+- `requirements.txt` names the packages of a module; pip installs their newest versions - into Python itself, once for the whole course.
+- After that every program on the computer can `import` them, like the modules of the standard library.
 
-![pip installs packages such as FastAPI, Jinja2 and SQLModel from the Python Package Index into the folder .venv - the virtual environment inside the folder of a module, e.g. 03-python-fastapi, next to requirements.txt and the files of the samples](images/python-venv.svg)
+![pip installs packages such as FastAPI, Jinja2 and Uvicorn from the Python Package Index into Python on our computer, once; requirements.txt says which packages, and every program uses them](images/python-packages.svg)
 
 Note:
-The commands are typed in the folder of a module, where requirements.txt is - once for every folder. The programs of this module need no packages; the server of the samples of module 01 and everything from module 03 on do.
-An active environment is shown at the beginning of the prompt: (.venv).
-If Windows PowerShell refuses to run the activation script, the command Set-ExecutionPolicy -Scope CurrentUser RemoteSigned allows it.
-The students did these steps in the first lecture (The course on your computer); this slide explains what they mean. The README of the course repeats them.
+The command is typed in the folder of a module, where requirements.txt is. The programs of this module need no packages; the server of the samples of module 01 and the web applications from module 03 on do.
+The students did this in the first lecture (The course on your computer); this slide explains what it means. The README of the course repeats it.
+python -m pip, not only pip: so the packages surely go into the same Python that the command python starts.
 
 ---
 

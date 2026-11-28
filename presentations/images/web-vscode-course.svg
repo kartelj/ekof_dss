@@ -11,12 +11,11 @@
   <text x="16" y="49" font-size="15" font-weight="bold" fill="#555">EXPLORER</text>
   <text x="16" y="70" font-size="14" font-weight="bold" fill="#333">▾ 01-HTML-CSS-BOOTSTRAP</text>
   <g font-family="Menlo, Consolas, 'Courier New', monospace" font-size="15" fill="#333">
-    <text x="28" y="90">▸ .venv</text>
-    <text x="28" y="108">▸ templates</text>
-    <text x="28" y="126">▸ wwwroot</text>
-    <text x="44" y="144">main.py</text>
-    <text x="44" y="162">README.md</text>
-    <text x="44" y="180">requirements.txt</text>
+    <text x="28" y="90">▸ templates</text>
+    <text x="28" y="108">▸ wwwroot</text>
+    <text x="44" y="126">main.py</text>
+    <text x="44" y="144">README.md</text>
+    <text x="44" y="162">requirements.txt</text>
   </g>
 
   <!-- the editor: a file of the samples -->
@@ -35,12 +34,12 @@
   <line x1="250" y1="149" x2="324" y2="149" stroke="#555"/>
   <text x="884" y="144" text-anchor="end" font-size="15" font-style="italic" fill="#9b1c31">Terminal - New Terminal</text>
   <g font-family="Menlo, Consolas, 'Courier New', monospace" font-size="14" fill="#333">
-    <text x="250" y="167"><tspan fill="#2e7d32">(.venv)</tspan> $ python main.py</text>
+    <text x="250" y="167">$ python main.py</text>
     <text x="250" y="186">INFO:     Uvicorn running on http://127.0.0.1:8000</text>
     <text x="250" y="205">INFO:     127.0.0.1:52144 - "GET / HTTP/1.1" 200 OK</text>
   </g>
 
   <!-- the status bar: the chosen Python -->
   <path d="M1,217 h898 v14 a8,8 0 0 1 -8,8 h-882 a8,8 0 0 1 -8,-8 z" fill="#1b6ec2"/>
-  <text x="884" y="233" text-anchor="end" font-size="15" fill="#fff"><tspan fill="#d6e6f7" font-style="italic">the Python of the folder: </tspan>3.13.16 ('.venv': venv)</text>
+  <text x="884" y="233" text-anchor="end" font-size="15" fill="#fff"><tspan fill="#d6e6f7" font-style="italic">the Python of the computer: </tspan>3.13.16</text>
 </svg>

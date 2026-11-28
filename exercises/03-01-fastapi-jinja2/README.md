@@ -16,8 +16,7 @@ The task in brief: a new application with
 
 ## Running it
 
-In the folder of the solution, in a terminal with an activated virtual environment of the course - for example
-the `.venv` of your folder `03-python-fastapi`:
+In the folder of the solution, with the packages of the course installed (the first lecture):
 
 ```text
 python main.py

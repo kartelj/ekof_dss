@@ -160,7 +160,7 @@ The lectures, the samples and the exercises of the course are its main material.
 
 **Getting started.** Install Python 3.12 or newer and Visual Studio Code, once. For every module, download the
 archive of its samples (the column *Download* in the table above), unzip it, and open the folder in VS Code; in its
-terminal install the packages of the course - once for every folder. The first lecture shows every step on its
+terminal install the packages of the course - once, at the beginning: `python -m pip install -r requirements.txt`. The first lecture shows every step on its
 slides (*The course on your computer*), and the [README](README.md) lists them too. A sample is then started with
 `python main.py` in its folder (the programs of module 02 with `python` and the name of the file).
 

@@ -186,21 +186,21 @@ The whole course - all the lectures, samples and solutions - is the repository g
 
 ---
 
-## 4. The packages of the course - once for every folder
+## 4. The packages of the course - once
 
 In the terminal of VS Code:
 
 ```text
-python -m venv .venv
-.venv\Scripts\activate                (macOS:  source .venv/bin/activate)
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
-- The first line makes the folder `.venv`, a place for the packages (on macOS: `python3 -m venv .venv`).
-- The second line *activates* it: the line of the terminal now begins with `(.venv)`. **Activate it again in every new terminal.**
-- The third line installs the packages, such as FastAPI - a minute or two. The folders of the next modules need the same three lines; the second time it goes faster.
+- `pip` installs the packages that `requirements.txt` names, such as FastAPI - a minute or two (on macOS: `python3 -m pip ...`).
+- They are installed into Python itself, so they are there for every folder and for every new terminal.
+- The archives of the next modules name the same packages. The same line can be run there too: what is installed already is only checked.
 
-Windows: if PowerShell answers *running scripts is disabled on this system*, type once `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, and activate again.
+Note:
+If pip answers error: externally-managed-environment (it happens on macOS with Python from Homebrew, and on Linux), Python was not installed from python.org: install it from there, and use that Python.
+If pip says Defaulting to user installation because normal site-packages is not writeable, all is well: the packages go into the folder of the user.
 
 ---
 
@@ -216,7 +216,7 @@ python main.py
 - The terminal writes one line for every request that the server receives.
 - `Ctrl+C` in the terminal stops the server.
 
-**At every lecture:** open the folder in VS Code, *New Terminal*, activate, `python main.py`.
+**At every lecture:** open the folder in VS Code, *New Terminal*, `python main.py`.
 
 </div><div>
 
@@ -242,7 +242,7 @@ Then stop the server with `Ctrl+C`, and reload the page. What does the browser s
 | The terminal says | What to do |
 |---|---|
 | `python` is not recognized, or *command not found* | Windows: install Python again, with *Add python.exe to PATH*; macOS: `python3` |
-| `No module named 'uvicorn'` (or `'fastapi'`) | the line does not begin with `(.venv)`: activate the environment; or run the `pip install` of step 4 |
+| `No module named 'uvicorn'` (or `'fastapi'`) | the packages are not installed: run the `pip install` of step 4 |
 | `can't open file '...main.py'` | VS Code has another folder open: *File - Open Folder...* and the folder with `main.py` in it |
 | `address already in use` | a server is already running at port 8000, e.g. in another terminal: stop it with `Ctrl+C` |
 
@@ -251,7 +251,7 @@ Then stop the server with `Ctrl+C`, and reload the page. What does the browser s
 </details>
 
 Note:
-Give this exercise time: everything after it depends on it. Students who are done can help their neighbours. The most frequent problems on Windows are a Python without PATH, PowerShell refusing the activation, and a folder inside a folder after unzipping.
+Give this exercise time: everything after it depends on it. Students who are done can help their neighbours. The most frequent problems on Windows are a Python without PATH, and a folder inside a folder after unzipping.
 
 ---
 
