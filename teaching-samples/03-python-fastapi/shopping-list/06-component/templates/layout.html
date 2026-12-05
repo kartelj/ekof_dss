@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>{% block title %}Shopping list{% endblock %}</title>
+    <link rel="stylesheet" href="/static/css/site.css">
+</head>
+<body>
+    {% include "menu.html" %}
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+    <footer>Developing Software Solutions</footer>
+</body>
+</html>

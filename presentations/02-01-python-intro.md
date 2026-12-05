@@ -751,7 +751,7 @@ print(shop.price_with_vat(1000))    # 1200.0
 - A **module** is a file with Python code. `import` makes its functions available: `module.function`.
 - The **standard library** comes with Python: `math`, `random`, `datetime`, `json` and many more.
 - Our own file is a module too: `shop.py` holds the functions of a small shop.
-- A folder of modules is a **package**. The web applications keep their modules in such folders: `from pages import incrementer` imports the module `pages/incrementer.py`.
+- A folder of modules is a **package**. The web applications keep their modules in such folders: `from pages import about` imports the module `pages/about.py`.
 
 Sample: `02-python-intro/09_modules.py`, `shop.py`
 

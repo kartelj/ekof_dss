@@ -39,13 +39,13 @@
   <rect x="415" y="152" width="457" height="80" rx="8" fill="#fff" stroke="#2e7d32" stroke-width="2"/>
   <text x="431" y="177" font-size="19" font-weight="bold" fill="#2e7d32">3. Our function, written in Python</text>
   <text x="431" y="200" font-size="17" fill="#333">prepares the values that the page needs:</text>
-  <text x="431" y="221" font-size="16" font-family="Menlo, Consolas, 'Courier New', monospace" fill="#333">{"current_count": 42}</text>
+  <text x="431" y="221" font-size="16" font-family="Menlo, Consolas, 'Courier New', monospace" fill="#333">{"title": "Shopping list", ...}</text>
 
   <!-- the template -->
   <rect x="415" y="254" width="457" height="80" rx="8" fill="#fff" stroke="#b35900" stroke-width="2"/>
   <text x="431" y="279" font-size="19" font-weight="bold" fill="#b35900">4. Our template, filled by Jinja2</text>
   <text x="431" y="302" font-size="17" fill="#333">HTML with marked places for the values:</text>
-  <text x="431" y="323" font-size="16" font-family="Menlo, Consolas, 'Courier New', monospace" fill="#333">&lt;p&gt;Current count: {{ current_count }}&lt;/p&gt;</text>
+  <text x="431" y="323" font-size="16" font-family="Menlo, Consolas, 'Courier New', monospace" fill="#333">&lt;h1&gt;{{ title }}&lt;/h1&gt;</text>
 
   <!-- inside the server: from one step to the next -->
   <line x1="643" y1="130" x2="643" y2="150" stroke="#555" stroke-width="2.5" marker-end="url(#arrow-inner)"/>
@@ -54,7 +54,7 @@
   <!-- the request -->
   <line x1="212" y1="90" x2="413" y2="90" stroke="#9b1c31" stroke-width="3" marker-end="url(#arrow)"/>
   <text x="302" y="74" text-anchor="middle" font-size="18" font-weight="bold" fill="#333">1. HTTP request</text>
-  <text x="302" y="114" text-anchor="middle" font-size="16" font-family="Menlo, Consolas, 'Courier New', monospace" fill="#333">GET /incrementer</text>
+  <text x="302" y="114" text-anchor="middle" font-size="16" font-family="Menlo, Consolas, 'Courier New', monospace" fill="#333">GET /</text>
 
   <!-- the response -->
   <line x1="415" y1="294" x2="214" y2="294" stroke="#9b1c31" stroke-width="3" marker-end="url(#arrow)"/>

@@ -187,14 +187,26 @@
     margin-top: .5em;
 }
 
+/* the introduction of a slide: a sentence or two under the title, which say why the slide comes now,
+   written as a quote:
+       > The page of step 01 is always the same. Now the function sends values.
+   on GitHub it is shown as a quote too */
+
 .reveal blockquote {
-    width: 92%;
+    width: auto;
+    box-sizing: border-box;
+    font-size: .82em;
     font-style: normal;
+    color: #333;
     box-shadow: none;
     border-left: 6px solid var(--dss-crimson);
     background-color: #f7f7f7;
-    padding: .4em .8em;
-    margin: .6em 0;
+    padding: .35em .8em;
+    margin: 0 0 .6em 0;
+}
+
+.reveal blockquote p {
+    margin: 0;
 }
 
 /* an exercise: a slide with a green title, written as

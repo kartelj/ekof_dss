@@ -1,6 +1,25 @@
-# 03 - Python, shown through the pages of a web application
+# 03 - Web applications with FastAPI and Jinja2
+
+Two kinds of samples:
+
+- **The shopping list, step by step** - the folder [shopping-list](shopping-list/): the application of the
+  lecture, built in ten steps. Every step is a complete application, and the lecture shows them in order.
+- **Python, shown through the pages of a web application** - the main folder: one larger application with
+  many small pages, one for every topic of module 02.
+
+## The shopping list, step by step
+
+```text
+cd shopping-list/01-first-page
+python main.py
+```
+
+Then open <http://localhost:8000>. The steps are described in [shopping-list/README.md](shopping-list/README.md).
+
+## Python, shown through the pages of a web application
 
 One web application with many small pages. Every page demonstrates one topic of programming in Python.
+Start it in the main folder of the module:
 
 ```text
 python main.py
@@ -17,7 +36,7 @@ Then open <http://localhost:8000>. What the pages write with `print()` appears i
 | Lists | Indexing, Iteration, Iteration function, Iteration module, Min Max 5 | lists, indexes, slices, loops over lists |
 | Classes | Actors, Actors module, Fetch data | data classes and their objects, reading JSON |
 
-## How a page is made
+### How a page is made
 
 Every page consists of two files with the same name:
 

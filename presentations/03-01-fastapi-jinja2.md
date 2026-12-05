@@ -6,32 +6,66 @@ Developing Software Solutions
 
 ## From static to dynamic pages
 
+> Until now a page was a file. From now on a Python program makes it.
+
 - Until now our pages were **static**: HTML files that the server sends exactly as they are stored on the disk.
-- With HTML and CSS alone, a page cannot calculate anything, and it cannot show data that changes: a counter, a result, a list of actors.
-- A **dynamic** page is created by a **program on the server**, at the moment of the request. From now on we write such programs - in Python.
-- The program runs **on the server**. The browser receives only the finished HTML. Look at *View page source*: there is no Python in it.
-- So a page cannot run our code by itself. For every job of the program, the browser has to send a **new request** - through a link or a form.
+- With HTML and CSS alone, a page cannot calculate anything, and it cannot show data that changes: a list that grows, a total, the answer to a question.
+- A **dynamic** page is made by a **program on the server**, at the moment of the request. From now on we write such programs - in Python.
+- The program runs **on the server**. The browser receives only the finished HTML: *View page source* shows no Python.
 
 Note:
 Static and dynamic content were introduced in the first lecture.
-Demonstration: start the sample application 03-python-fastapi, open the page Incrementer (section Basics of the menu), press the button a few times and then look at the source of the page. The number is simply written in the HTML.
+Demonstration: start step 09 of the shopping list (the next slides show how), add an item, and look at the source of the page. The new item is simply written in the HTML.
 
 ---
 
-## One request, step by step
+## What we will build: the shopping list, on the web
 
-![The path of one request: the browser, Uvicorn and FastAPI, our function, the template, and the HTML that travels back](images/fastapi-request-cycle.svg)
+> In module 02 the shopping list was a program in the terminal. Now the same list becomes a web page.
 
-Sample: `03-python-fastapi/pages/incrementer.py` with `templates/incrementer.html`
+<div class="columns"><div>
+
+- The same data: a list of dictionaries with a `"name"` and a `"price"`, and the total from the same loop.
+- The page shows the list, checks a budget, has a page for every item, and a form for a new item.
+- **Ten small steps**. Every step is a complete application in its own folder: the previous step, plus **one** new idea.
+- The steps: the folder `shopping-list` of `03-python-fastapi.zip`, from the page of the course.
+
+</div><div>
+
+![The finished shopping list in the browser: a menu, four items with links, the total, a form for the budget and a form for a new item](images/fastapi-add-post.png)
+
+</div></div>
 
 Note:
-A function is a named piece of a program. FastAPI runs it ("calls" it) when a request for its address arrives.
-Step 2 is the work of the tools. Steps 3 and 4 are what we write: a function in Python and a template in HTML.
-The same steps are repeated every time a page is shown. A button of a POST form causes two requests: first the POST, whose function changes a value and answers with a redirect (no template is filled), and then a GET that goes through all six steps - see the slide Post/Redirect/Get.
+The shopping list of module 02 is the sample 11_shopping_list.py of 02-python-intro: the commands add and show, and the items as dictionaries with a name and a price.
+The archive also has a larger application in its main folder: one page for every topic of module 02. It is mentioned at the end of this lecture.
+
+---
+
+## Ten steps
+
+| Step | What the application can do now | What is new |
+|---|---|---|
+| `01-first-page` | show a page at an address | a route, a function, a template |
+| `02-values` | show values from Python | `{{ ... }}`, the dot, filters |
+| `03-list-for` | show the whole list, and its total | `{% for %}` |
+| `04-if` | mark the expensive items | `{% if %}` |
+| `05-layout` | give all the pages the same frame | a layout: `extends`, `block`, `include`; static files |
+| `06-component` | show an item with a component | a macro |
+| `07-budget-get` | check a budget that the user types | a `GET` form: values in the address |
+| `08-item-path` | show a page for every item | values in the path; `404` |
+| `09-add-post` | add an item, clear the list | a `POST` form; Post/Redirect/Get |
+| `10-modules` | the same, in several files | pages with `APIRouter`; a service |
+
+Note:
+Steps 02 to 06 are about templates: what the page shows. Steps 07 to 09 are about the values that the user sends. Step 10 prepares the actors application of module 04, which has the same structure.
+To see what a step has changed, compare its folder with the previous one (in VS Code: select both files, right click, Compare Selected).
 
 ---
 
 ## The tools
+
+> A web application needs more than the Python of module 02. Three packages do the common work for us.
 
 | Tool | What it does for us |
 |---|---|
@@ -53,116 +87,249 @@ A framework is a library that does the common work of one kind of programs. We d
 
 ---
 
-## Starting an application
+## Step 01: an application is a folder
 
-```bash
-python main.py          # in the folder 03-python-fastapi
-```
+> We start with the smallest application that shows a page: one Python file, and the HTML of the pages in a folder of its own.
+
+<div class="columns"><div>
 
 ```text
-INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
-...
-Text is appended to message. Text: Hello
-INFO:     127.0.0.1:50098 - "POST /append-clear/write HTTP/1.1" 303 See Other
+01-first-page/
+    main.py
+    templates/
+        index.html
+        about.html
 ```
 
-- Open `http://localhost:8000` in the browser: `localhost` and `127.0.0.1` both mean *this computer*. Ctrl+C stops the server.
-- The terminal shows one line for every request, and everything that our code writes with `print()`. That text appears **here**, not in the browser.
-- `main.py` ends with `uvicorn.run("main:app", port=8000, reload=True)`. This line starts the server.
-- `reload=True`: when we save a changed `.py` file, the application restarts by itself. A changed template is simply used at the next request.
+- `main.py` is the program: the application.
+- `templates` holds the HTML of the pages. Such a file is called a **template**.
+- In this step the templates are plain HTML, as in module 01.
+
+</div><div>
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Shopping list</title>
+</head>
+<body>
+    <h1>Shopping list</h1>
+    <p>Soon the things to buy will be here.</p>
+    <p><a href="/about">About this application</a></p>
+</body>
+</html>
+```
+
+</div></div>
+
+Sample: `03-python-fastapi/shopping-list/01-first-page`, the file `templates/index.html`
 
 Note:
-"main:app" means: the variable app in the file main.py.
-The lines of the terminal on the slide: the address of the server, the text written by print() in the function write of the page Append-clear, and the line of the request that called it. The other lines are left out.
-Demonstration: the page Append-clear calls print() in the functions of both of its buttons. Press the buttons and watch the terminal.
-Every step of the actors application (the archive 04-python-fastapi-actors.zip) is a separate application, started in its own folder. Two applications cannot share the port 8000: always stop the running one with Ctrl+C before the next one is started. If one is still running, the new one usually stops with the message "address already in use"; if there is no message, the browser keeps showing the old application.
+about.html is the same kind of page: the heading About, one sentence, and a link back to /.
 
 ---
 
-## The smallest application
+## `main.py`, part 1: the beginning
+
+> `main.py` has three parts: the beginning, the pages, and the start. The beginning is nearly the same in every application of this course.
 
 ```python
 from pathlib import Path
 
+import uvicorn
 from fastapi import FastAPI, Request
 from fastapi.templating import Jinja2Templates
 
-BASE_DIR = Path(__file__).parent                                # the folder of this file
+BASE_DIR = Path(__file__).parent  # the folder of this file
 
-app = FastAPI(title="Vanity Fair")                              # the application
-templates = Jinja2Templates(directory=BASE_DIR / "templates")   # the template engine
-
-title = "Vanity Fair"
-actor = "Robert De Niro"
-
-
-@app.get("/")
-def index(request: Request):
-    return templates.TemplateResponse(request, "index.html", {"title": title, "actor": actor})
+app = FastAPI(title="Shopping list")  # the application
+templates = Jinja2Templates(directory=BASE_DIR / "templates")  # the template engine
 ```
 
-The first lines are nearly the same in every application. The last three lines answer the browser.
+- The `import` lines take what we need from the packages - as `import random` in module 02.
+- `app` is **the application**: it keeps all the addresses that it answers.
+- `templates` is **the template engine**: it reads the folder `templates`, next to `main.py`.
 
-Sample: `04-python-fastapi-actors/02-actors-display/main.py` (shortened)
+Sample: `shopping-list/01-first-page/main.py`
 
 Note:
-Left out: the import of uvicorn, the line that mounts the static files, and the two lines at the end that start the server.
-The students do not have to understand every line now. The language itself was shown in the lecture of module 02 (Introduction to Python); this lecture adds the web application around it.
+Path(__file__).parent is the folder of main.py, so the templates are found also when the program is started from another folder.
+The students do not have to understand every name of these lines. They are copied from one application to the next.
 
 ---
 
-## A route and its function
+## `main.py`, part 2: a route and its function
+
+> A page of a web application is a Python function. A **route** tells FastAPI which address leads to which function.
 
 ```python
 @app.get("/")
 def index(request: Request):
-    return templates.TemplateResponse(request, "index.html", {"title": title, "actor": actor})
+    return templates.TemplateResponse(request, "index.html")
+
+
+@app.get("/about")
+def about(request: Request):
+    return templates.TemplateResponse(request, "about.html")
 ```
 
-- `@app.get("/")` is a **route**: when a `GET` request for the address `/` arrives, FastAPI calls the function written below it.
-- `def index(...)` defines a **function**: a named piece of the program, which runs when it is called.
-- `request` is the request that has arrived. FastAPI gives it to the function, and the function passes it on to the template.
-- `TemplateResponse(...)` is the answer: the template `index.html`, filled with the values of a **dictionary** - pairs `"name": value`.
-- An address that has no route is answered with `404 Not Found`.
+- `@app.get("/")` is a route: when a `GET` request for the address `/` arrives, FastAPI calls the function below it.
+- `def index(...)` is an ordinary function, as in module 02. Its name is our choice: FastAPI looks only at the route.
+- `TemplateResponse(request, "index.html")` is the **answer**: the page from `templates/index.html`.
 
 Note:
-The name of the function (index) is our choice. FastAPI looks only at the route.
-The template is looked for in the folder templates, and it finds the values under the names written in the dictionary.
+request is the request that has arrived. FastAPI gives it to the function, and the function passes it on to the template.
+We never call index() ourselves: FastAPI calls it, every time the request arrives.
+The line with @ (a decorator) registers the function below it for the address. It is enough to know what it does.
 A route is the pair method + address. A request with the right address and the wrong method gets 405 Method Not Allowed.
-The template can use the request too: our menu reads the current address from it (request.url.path in nav_menu.html).
 
 ---
 
-## A template: HTML with places for values
+## `main.py`, part 3: starting the server
+
+> The last two lines start a web server: a program that runs, and waits for the requests of the browser.
+
+```python
+if __name__ == "__main__":
+    uvicorn.run("main:app", port=8000, reload=True)
+```
+
+```text
+cd shopping-list/01-first-page
+python main.py
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+...
+INFO:     127.0.0.1:55884 - "GET / HTTP/1.1" 200 OK
+```
+
+- The two lines run when the file is started with `python main.py`. `"main:app"` means: the variable `app` of the file `main.py`.
+- Open `http://localhost:8000`. `localhost` (or `127.0.0.1`) means *this computer*, `8000` is the port of our server.
+- The terminal shows a line for every request. `reload=True`: a saved change of a `.py` file restarts the application. **Ctrl+C** stops it.
+
+Note:
+The lines left out of the terminal: the folder that is watched for changes, and the start of the server process.
+Only one application can use the port 8000. Stop the running step with Ctrl+C before the next one is started. Otherwise the new one usually stops with the message "address already in use"; if there is no message, the browser keeps showing the old application.
+The line "GET /favicon.ico ... 404 Not Found": the browser asks for a small picture for its tab, and our application has none.
+A changed template needs no restart: it is read again at the next request.
+
+---
+
+## The first page in the browser
+
+> What does the browser receive? Exactly the HTML of the template - so far nothing is added to it.
 
 <div class="columns"><div>
 
-In the template:
-
-```html
-<h1>{{ title }}</h1>
-<p>{{ actor }}</p>
-```
-
-What the browser receives:
-
-```html
-<h1>Vanity Fair</h1>
-<p>Robert De Niro</p>
-```
+![The page of step 01 at localhost:8000: the heading Shopping list, one sentence, and the link About this application](images/fastapi-first-page.png)
 
 </div><div>
 
-![The page of the smallest application in the browser: the heading Vanity Fair and the paragraph Robert De Niro](images/fastapi-smallest-app.png)
+- *View page source* (Ctrl+U) shows the file `index.html`, unchanged.
+- The link asks for `/about`: the second route, the second function, the second template.
+- An address without a route is answered by FastAPI itself: `localhost:8000/contact` shows `{"detail":"Not Found"}`, with the status `404`.
 
 </div></div>
 
-- `{{ name }}` is replaced by the value that the function has sent under that name. Everything else is sent as it is written.
-- The values flow in **one direction**: from the Python code into the page.
-- A name that the function did not send is replaced by **nothing**, and no error is reported. Check the spelling of the names.
+Note:
+Demonstration: change the text of templates/index.html, save it, and refresh the page. Then add an empty line to main.py, save it, and watch the terminal: the application restarts.
+
+---
+
+## Step 02: the function sends values
+
+> In step 01 the page is always the same: the function only sends a file. Now the function sends **values** to the template.
+
+```python
+title = "Shopping list"
+item = {"name": "notebook", "price": 1250}  # a dictionary, as in module 02
+
+
+@app.get("/")
+def index(request: Request):
+    return templates.TemplateResponse(request, "index.html", {"title": title, "item": item})
+```
+
+- The third argument of `TemplateResponse` is a **dictionary**: the names that the template can use, and their values.
+- Here the template gets two values: the text `title`, and the dictionary `item`.
+- The beginning of `main.py`, the route `/about` and the start are the same as in step 01.
+
+Sample: `shopping-list/02-values/main.py`
+
+---
+
+## The template: places for the values
+
+> The template of step 02 is the HTML of step 01, with places for the values that the function sends.
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>{{ title }}</title>
+</head>
+<body>
+    <h1>{{ title }}</h1>
+    <p>The first thing to buy: {{ item.name }}, {{ item.price }} RSD.</p>
+    <p>With VAT: {{ item.price * 1.2 }} RSD.</p>
+    <p>On the receipt: {{ item.name | upper }}</p>
+    <p><a href="/about">About this application</a></p>
+</body>
+</html>
+```
+
+- `{{ title }}` is replaced by the value sent under the name `title`: *Shopping list*.
+- `{{ item.name }}` is the value of the dictionary `item` under the key `"name"`: *notebook*.
+
+Sample: `shopping-list/02-values/templates/index.html`
 
 Note:
-In the sample 02-actors-display these two lines are in two files: the heading is in templates/index.html, the paragraph in the component templates/components/actors.html. Layouts and components come later in this lecture.
+Everything outside of {{ }} is sent as it is written.
+item.name is shorter than item["name"], which works in a template too.
+The names in the dictionary of the function and in the template must be the same. A name that the function did not send is replaced by nothing, and no error is reported: check the spelling.
+The same dot works for an object of a data class: actor.first_name in module 04.
+
+---
+
+## Expressions and filters
+
+> Between `{{` and `}}` we can also calculate a little, and change a value before it is shown.
+
+<div class="columns"><div>
+
+```html
+<p>With VAT: {{ item.price * 1.2 }} RSD.</p>
+<p>On the receipt: {{ item.name | upper }}</p>
+```
+
+- `item.price * 1.2` is an **expression**, calculated as in Python: `1500.0`.
+- `| upper` is a **filter**: it changes the value on its left - here into capital letters. Others: `lower`, `length`, `round`.
+- The values travel in **one direction**: from the Python code into the page.
+
+</div><div>
+
+![The page of step 02: the heading Shopping list, The first thing to buy: notebook, 1250 RSD. With VAT: 1500.0 RSD. On the receipt: NOTEBOOK](images/fastapi-values.png)
+
+</div></div>
+
+Note:
+1250 * 1.2 is 1500.0, a float - the same calculation as the first example of the lecture on Python.
+Keep the calculations in a template short; a longer one belongs into the Python code (step 03 calculates the total there).
+A wrong name before a dot, a wrong filter or a mistake in an expression stops the page with the error 500: the terminal says UndefinedError, or "No filter named ...". A missing key after the dot shows nothing.
+
+---
+
+## One request, step by step
+
+> Now we have all the parts. This happens every time the browser asks for a page - steps 3 and 4 are what we write.
+
+![The path of one request: the browser sends GET /, Uvicorn and FastAPI find the function, our function prepares the values, our template is filled by Jinja2, and the HTML travels back](images/fastapi-request-cycle.svg)
+
+Note:
+Steps 3 and 4 are ours: a function in Python, and a template in HTML. The rest is done by the browser and by the tools.
+The same steps are repeated for every page, and for every refresh of a page. Our function runs again each time.
 
 ---
 
@@ -170,14 +337,9 @@ In the sample 02-actors-display these two lines are in two files: the heading is
 ## Exercise 1: your first application
 
 1. Make a new folder `my-site`, and in it the folder `templates`.
-2. In `my-site/main.py` write the smallest application, with `title = "My site"` and `film` - your favourite film - instead of `actor`. The template `index.html` shows the title as a heading, and the sentence *My favourite film: ...*
-3. Add the route `/about` with the template `about.html`: *This site was made by ...* and your name.
-4. Add `import uvicorn` to the imports, and these two lines at the end. Start it with `python main.py`.
-
-```python
-if __name__ == "__main__":
-    uvicorn.run("main:app", port=8000, reload=True)
-```
+2. Write `my-site/main.py` as in step 02, with `title = "My site"` and `film` - your favourite film - instead of `item`. The template `index.html` shows the title as a heading, and the sentence *My favourite film: ...*
+3. Add the route `/about` with the template `about.html`: *This site was made by ...* and your name, which the function sends under the name `name`.
+4. Start it with `python main.py`.
 
 Check: `localhost:8000` and `localhost:8000/about` show your texts, `localhost:8000/contact` shows `{"detail":"Not Found"}`. *About 15 minutes.*
 
@@ -205,7 +367,7 @@ def about(request: Request):
 <p>This site was made by {{ name }}.</p>
 ```
 
-- The beginning of `main.py` - the imports, `app` and `templates` - is the same as on the slide *The smallest application*.
+- The beginning of `main.py` - the imports, `app` and `templates` - and its last two lines are the same as in step 01.
 
 </details>
 
@@ -214,130 +376,101 @@ Typical mistakes: the folder templates is not next to main.py (the page answers 
 
 ---
 
-## Attributes and filters
+## Step 03: the list and its total, in Python
 
-```html
-<h2>Details for {{ actor.first_name }} {{ actor.last_name | upper }}</h2>
-<div><span>id: </span>{{ actor.id }}</div>
-<div><span>country: </span>{{ actor.country_code }}</div>
+> A shopping list has more than one item. In module 02 it was a list of dictionaries: here it is the same.
+
+```python
+items = [  # a list of dictionaries, as in the shopping list of module 02
+    {"name": "notebook", "price": 1250},
+    {"name": "pen", "price": 120},
+    {"name": "backpack", "price": 4500},
+]
+
+
+def total_price(items: list[dict]) -> int:
+    """The sum of the prices of all the items."""
+    total = 0
+    for item in items:
+        total = total + item["price"]
+    return total
 ```
 
-```html
-<h2>Details for Robert DE NIRO</h2>
-<div><span>id: </span>3</div>
-<div><span>country: </span>US</div>
-```
+- `index` sends three values: `{"title": title, "items": items, "total": total}`.
+- **Python calculates, the template shows**: the template gets the total.
 
-- Here `actor` is an **object** of the data class `Actor`: one value made of several named parts, its *attributes*. An attribute is reached with a dot: `actor.first_name`.
-- `| upper` is a **filter**: it changes the value on its left - here into capital letters. Other filters: `lower`, `length`, `round`.
-- Simple expressions are allowed too: `{{ current_count + 1 }}`.
-
-Sample: `04-python-fastapi-actors/03-actors-model`
+Sample: `shopping-list/03-list-for/main.py`
 
 Note:
-Data classes are the last part of the lecture Introduction to Python (16_data_classes.py of 02-python-intro).
-The template of the sample is templates/components/actors.html; the data class Actor is in models/actor.py.
-Not every wrong name is silently empty. A wrong attribute after the dot shows nothing. A wrong name before a dot or inside an expression, a wrong filter and a wrong name of a component stop the page with the error 500: the terminal says UndefinedError, or "No filter named ...".
-
----
-
-## Decisions in a template: if
-
-```html
-{% if shape == "rectangle" or shape == "ellipse" %}
-<tr>
-    <td>Second argument:</td>
-    <td>
-        <input style="text-align:right" name="y" value="{{ y }}" />
-    </td>
-</tr>
-{% endif %}
-```
-
-- `{% ... %}` is a **statement** of the template language. It shows nothing by itself: it controls the HTML around it.
-- The HTML between `{% if %}` and `{% endif %}` is sent only when the condition holds. Here: the second field exists only for the shapes that need two numbers.
-- Conditions are written as in Python: `==`, `!=`, `<`, `>`, `and`, `or`, `not`. There are also `{% elif %}` and `{% else %}`.
-
-Sample: `03-python-fastapi/templates/geometry.html`
-
-Note:
-The decision is made on the server. The browser never sees the if: it receives the row of the table, or nothing.
-The same template uses an if inside a tag, to mark the selected option of the list.
-
----
-
-## One template, two pages
-
-The page *Geometry if* of `03-python-fastapi`, shown for two shapes:
-
-<div class="columns"><div>
-
-![The page Circumference and Area with the shape Circle: one field, Argument](images/fastapi-geometry-circle.png)
-
-`shape` is `"circle"`: the condition is false, and the row with the second field is not sent.
-
-</div><div>
-
-![The page Circumference and Area with the shape Rectangle: two fields, Argument and Second argument](images/fastapi-geometry-rectangle.png)
-
-`shape` is `"rectangle"`: the row with the field *Second argument* is in the page.
-
-</div></div>
-
-Note:
-Demonstration: select another shape in the list. The form is sent at once (onchange), and the page comes back from the server with or without the second field.
+The function index calls total = total_price(items) before it returns the template.
+list[dict] is the type hint of a list of dictionaries (type hints: the lecture Introduction to Python).
 
 ---
 
 ## Repetition in a template: for
 
+> The template does not know how many items there are. It repeats one piece of HTML for every item of the list.
+
 ```html
-<ul class="actors">
-    {% for a in actors %}
-    <li><span class="badge">{{ a.id }}</span> {{ a.first_name }} {{ a.last_name }}</li>
+<h1>{{ title }}</h1>
+<p>Things to buy: {{ items | length }}</p>
+<ul>
+    {% for item in items %}
+    <li>{{ item.name }}: {{ item.price }} RSD</li>
     {% else %}
-    <li><em>There are no actors.</em></li>
+    <li>The list is empty.</li>
     {% endfor %}
 </ul>
+<p>Total: {{ total }} RSD</p>
 ```
 
-- The HTML between `{% for %}` and `{% endfor %}` is repeated for every element of the list `actors`. In each pass, `a` is the current element.
-- The part after `{% else %}` is used when the list is empty.
-- Inside the loop, `loop.index0` is the number of the pass, counted from 0.
+- `{% ... %}` is a **statement**: it shows nothing, it controls the HTML around it.
+- From `{% for %}` to `{% endfor %}`: repeated for every item, as in Python.
+- After `{% else %}`: shown when the list is empty. `| length`: the number of items.
 
-Sample: `04-python-fastapi-actors/05-actors-list`
-
-Sample with `loop.index0`: `03-python-fastapi/templates/list_min_max_5.html`
+Sample: `shopping-list/03-list-for/templates/index.html`
 
 Note:
-The list item of the sample is longer: it also shows the date of birth and the country.
-loop.index counts from 1. loop.last is true in the last pass - the home page of 03-python-fastapi uses it to put commas between the links.
+In each pass of the loop, item is the current element of the list.
+The page shows three list items: notebook: 1250 RSD, pen: 120 RSD, backpack: 4500 RSD, and Total: 5870 RSD. The rest of the template - the head of the page and the link About - is the same as in step 02.
+To see "The list is empty.", write items = [] in main.py for a moment. Step 09 adds a button that clears the list.
 
 ---
 
-## Comments and automatic escaping
+## Step 04: decisions in a template: if
 
-- `{# a note for those who read the template #}` is a **comment**. It is not sent to the browser.
+> Some items cost much more than others. The page marks every item of 1000 RSD or more.
 
-```html
-<pre>{{ message }}</pre>
-```
-
-If `message` is the text `<b>Hello</b>`, typed by a user into a form, the browser receives:
+<div class="columns"><div>
 
 ```html
-<pre>&lt;b&gt;Hello&lt;/b&gt;</pre>
+{% for item in items %}
+<li>
+    {{ item.name }}: {{ item.price }} RSD
+    {# an item of 1000 RSD or more is marked #}
+    {% if item.price >= 1000 %}
+    <strong>expensive</strong>
+    {% endif %}
+</li>
+{% else %}
 ```
 
-- Every value is **escaped**: the characters that have a meaning in HTML are replaced (`<` by `&lt;`, `>` by `&gt;`, `&` by `&amp;`, and the quotation marks). The browser shows the text exactly as it was typed.
-- Why it matters: without escaping, anybody could type HTML - or a script - into a form, and it would become a part of our page.
+</div><div>
 
-Sample: `03-python-fastapi/templates/append_clear.html`
+![The page of step 04: notebook and backpack are marked expensive, pen is not](images/fastapi-list-if.png)
+
+</div></div>
+
+- From `{% if ... %}` to `{% endif %}`: sent only when the condition holds.
+- Conditions as in Python: `==`, `<`, `>=`, `and`, `or`, `not` ... Also `{% else %}`.
+- `{# ... #}` is a **comment** of the template: it is not sent to the browser.
+
+Sample: `shopping-list/04-if/templates/index.html`
 
 Note:
-Demonstration: on the page Append-clear type some HTML into the field and press Write. The text is shown with its tags; View page source shows the entities.
-An HTML comment in a template is sent to the browser like any other text, and everybody can read it in the source of the page.
-Escaping is switched on by Jinja2Templates of FastAPI for the templates whose names end with .html.
+Only this template has changed since step 03. The other operators: != (not equal), <=, >. There is also {% elif %}, as elif in Python.
+The decision is made on the server. The browser never sees the if: it receives the word expensive, or nothing.
+An HTML comment (with <!-- -->) in a template is sent to the browser like any other text, and everybody can read it in the source of the page.
 
 ---
 
@@ -353,7 +486,6 @@ films = [{"title": "Fargo", "year": 1996}, {"title": "Amélie", "year": 2001}, {
 ```
 
 2. In `index.html`: the sentence *3 films* (the filter `length`), then a list: every title in capital letters, with its year; after a film made before 2000 the words *- a classic*; for an empty list *No films yet.*
-3. Add the film `<i>Up</i>` from 2009. What does the page show?
 
 Expected: `FARGO (1996) - a classic`, `AMÉLIE (2001)`, `HEAT (1995) - a classic`. *About 10 minutes.*
 
@@ -374,8 +506,7 @@ Expected: `FARGO (1996) - a classic`, `AMÉLIE (2001)`, `HEAT (1995) - a classic
 </ul>
 ```
 
-- `f.title` works for a dictionary too: Jinja2 looks for the key `title`.
-- The new film is shown as the text `<I>UP</I> (2009)`: the tags are escaped, and `upper` has changed them too.
+- `f.title` is the value under the key `"title"` of the dictionary `f`, as `item.name` in the shopping list.
 
 </details>
 
@@ -384,99 +515,183 @@ To see the text "No films yet.", the students can write films = [] for a moment.
 
 ---
 
-## The layout: what all the pages share
+## Step 05: a frame for all the pages
+
+> Every page repeats the same head. What all the pages share is written once: in a **layout**.
 
 ```html
+<!DOCTYPE html>
+<html lang="en">
 <head>
-    <title>{% block title %}DSS{% endblock %}</title>
-    <link rel="stylesheet" href="/static/css/app.css">
+    <meta charset="utf-8">
+    <title>{% block title %}Shopping list{% endblock %}</title>
+    <link rel="stylesheet" href="/static/css/site.css">
 </head>
 <body>
-    <div class="sidebar">
-        {% include "nav_menu.html" %}
-    </div>
-    <article class="content px-4">
+    {% include "menu.html" %}
+    <main>
         {% block content %}{% endblock %}
-    </article>
+    </main>
+    <footer>Developing Software Solutions</footer>
 </body>
+</html>
 ```
 
-- The menu, the links to the style sheets, the frame of the page: what is the same on every page is written **once**.
-- `{% block ... %}{% endblock %}` marks a place that a page can fill with its own content.
-- `{% include "nav_menu.html" %}` inserts another template at that place - here, the menu.
+- `{% block %}...{% endblock %}`: a place that a page fills - `title`, `content`.
+- The text in a block of the layout is used when a page does not fill it.
 
-Sample: `03-python-fastapi/templates/layout.html` (shortened)
+Sample: `shopping-list/05-layout/templates/layout.html`
 
 Note:
-The real layout also links Bootstrap from a CDN, and it has a row with a link at the top of the page.
-The address /static/css/app.css leads to a static file of the application - see the slide about the folders.
-nav_menu.html builds the menu from the list MENU of templating.py: a for loop over the sections, and inside it a for loop over the pages of a section.
+index.html and about.html of step 04 repeat the head of the page and the links; every new page would repeat them again, and a change would have to be made in every file.
+The include of the menu and the style sheet: the next slides.
 
 ---
 
 ## A page fills the blocks
 
+> With the layout, a page contains only what is special for it.
+
+<div class="columns"><div>
+
 ```html
 {% extends "layout.html" %}
 
-{% block title %}Incrementer{% endblock %}
+{% block title %}About{% endblock %}
 
 {% block content %}
-<h1>Incrementer</h1>
-
-<p role="status">Current count: {{ current_count }}</p>
-
-<form action="/incrementer" method="post">
-    <button class="btn btn-outline-secondary">Increase</button>
-</form>
+<h1>About</h1>
+<p>A small web application, made in the DSS course.</p>
 {% endblock %}
 ```
 
-- `{% extends "layout.html" %}`: this page is the layout, with its blocks replaced.
-- The file contains only what is special for this page.
-- A block that the page does not fill keeps the content written in the layout (the title `DSS`).
+</div><div>
 
-Sample: `03-python-fastapi/templates/incrementer.html`
+- `{% extends "layout.html" %}`: this page is the layout, with its blocks filled.
+- `about.html` fills both blocks. `index.html` fills only `content` - its loop of step 04 - so its title is *Shopping list*, from the layout.
+- Everything outside of the blocks is left out: the head, the menu and the footer come from the layout.
+
+</div></div>
+
+Sample: `shopping-list/05-layout/templates/about.html`, `index.html`
 
 Note:
-Demonstration: change the heading in incrementer.html, save the file and refresh the page in the browser. Then change something in layout.html: all the pages change.
+Demonstration: change something in layout.html, save it, and refresh: all the pages change.
 
 ---
 
 ## The layout and the page together
 
-![The layout gives the frame: the place for the title, the menu, and the place for the content. The page incrementer.html fills the two blocks. The browser receives the whole page: the title Incrementer, the menu, and the counter with the button.](images/jinja-layout-blocks.svg)
+> For every request, Jinja2 puts the layout and the page together again: the browser always gets one complete page.
 
-For every request, Jinja2 puts the two together again: the browser always receives one complete HTML page.
+![The layout gives the frame: the place for the title, the menu, the place for the content, and the footer. The page about.html fills the two blocks. The browser receives one complete page: the title About, the menu, the content and the footer.](images/jinja-layout-blocks.svg)
+
+Note:
+The browser never sees the blocks: they are filled on the server.
 
 ---
 
-## Components
+## A piece in its own file: include
+
+> The menu is a piece of the layout with a job of its own. It is easier to find, and to change, in a file of its own.
 
 ```html
-{# templates/components/actors.html #}
-{% macro Actors(actor) %}
-<h2>Details for {{ actor.first_name }} {{ actor.last_name | upper }}</h2>
-<div><span>id: </span>{{ actor.id }}</div>
-{% endmacro %}
-
-{# templates/index.html #}
-{% from "components/actors.html" import Actors %}
-...
-{{ Actors(actor) }}
+<nav>
+    <a href="/">Shopping list</a>
+    <a href="/about">About</a>
+</nav>
 ```
 
-- A **component** is a piece of a page, written once and used wherever it is needed.
-- We write a component as a Jinja2 **macro**: it has a name and parameters, like a function, and it produces a piece of HTML.
-- In this course every word in the name of a component starts with a capital letter: `Actors`, `ActorDetail`, `AppMessages`.
+- This is `templates/menu.html`. The layout puts it in its place with `{% include "menu.html" %}`.
+- An included template is inserted as it is, and it can use the same values as the page.
+- A new page of the application gets its link here - in one file, for all the pages.
 
-Sample: `04-python-fastapi-actors/03-actors-model`
+Sample: `shopping-list/05-layout/templates/menu.html`
+
+---
+
+## Static files: the style sheet
+
+> The layout links a style sheet, as the pages of module 01 did. The style sheet is not a template: it is sent as it is.
+
+<div class="columns"><div>
+
+```text
+05-layout/
+    main.py
+    static/
+        css/
+            site.css
+    templates/
+        layout.html
+        menu.html
+        index.html
+        about.html
+```
+
+</div><div>
+
+![The page of step 05: the menu Shopping list and About, the list with the expensive items in red, the total, and the footer](images/fastapi-layout.png)
+
+</div></div>
+
+```python
+app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
+```
+
+- This line of `main.py` says: an address that starts with `/static` is answered with a file of the folder `static`. So `/static/css/site.css` is the file `static/css/site.css`.
 
 Note:
-The first component appears in step 02 (02-actors-display). The macro of the sample has a few more lines.
-A macro sees its parameters, but not the other values of the page. An included template (the menu) sees all of them.
-The values inside a macro are escaped as everywhere else. The HTML that the macro produces is not escaped again when it is put into the page.
-A component can use another component: in step 07 Actors uses ActorDetail. A layout can use a component too: from step 10 on, the layout shows AppMessages.
+The line needs the import from fastapi.staticfiles import StaticFiles.
+Static files - style sheets, pictures - are sent unchanged, like the pages of the first part of the course. Bootstrap can be linked from a CDN in the layout, as in module 01.
+
+---
+
+## Step 06: a component
+
+> One item of the list is a piece with a job of its own. Like a function in Python, it gets a name and a file of its own.
+
+<div class="columns"><div>
+
+```html
+{% macro ShoppingItem(item) %}
+<li>
+    {{ item.name }}: {{ item.price }} RSD
+    {% if item.price >= 1000 %}
+    <strong>expensive</strong>
+    {% endif %}
+</li>
+{% endmacro %}
+```
+
+</div><div>
+
+```html
+{% extends "layout.html" %}
+{% from "components/item.html" import ShoppingItem %}
+
+{% block content %}
+<h1>{{ title }}</h1>
+<p>Things to buy: {{ items | length }}</p>
+<ul>
+    {% for item in items %}
+    {{ ShoppingItem(item) }}
+    {% else %}
+```
+
+</div></div>
+
+- A **component**: a piece of a page, written once, used wherever it is needed.
+- A Jinja2 **macro**: a name and parameters, like a function. It makes HTML.
+- `index.html` imports it from `components/item.html`, and calls it in the loop.
+
+Sample: `shopping-list/06-component/templates`
+
+Note:
+Every word in the name of a component starts with a capital letter: ShoppingItem. Module 04 has Actors, ActorDetail, AppMessages.
+The rest of index.html - the end of the list and the total - is the same as in step 05.
+A macro sees only its parameters, not the other values of the page. The values inside it are escaped as everywhere else.
+In step 08 the component gets a second parameter, and every item becomes a link: the change is made in one place only.
 
 ---
 
@@ -537,11 +752,14 @@ Check: both pages have the menu and the footer; on the page About the tab of the
 
 {% block content %}
 <h1>{{ title }}</h1>
-...
+<p>{{ films | length }} films</p>
+<ul>
     {% for f in films %}
     {{ FilmItem(f) }}
     {% else %}
-...
+    <li>No films yet.</li>
+    {% endfor %}
+</ul>
 {% endblock %}
 ```
 
@@ -553,154 +771,186 @@ Check: both pages have the menu and the footer; on the page About the tab of the
 
 ## Getting values from the user
 
-- A template only **shows** values. When the user types into a field, nothing happens on the server: the page has no connection with our variables.
-- The values come back in the **next request** - when the user clicks a link or sends a form.
+> Until now every value came from our Python code. Now the user sends values - but a page has no connection with our variables.
+
+- When the user types into a field, nothing happens on the server. The values come in the **next request**: when the user clicks a link or sends a form.
 
 | The value travels in | Example of a request | The function receives it as |
 |---|---|---|
-| the query (a `GET` form, a link) | `GET /min-max/minimum?x=0&y=-1.5&...` | `x: float` |
-| the body (a `POST` form) | `POST /append-clear/write` with `text=Hello` | `text: Annotated[str, Form()]` |
-| the path | `GET /actordetail/3` | `actor_id: int` |
+| the query (a `GET` form, a link) | `GET /?budget=6000` | `budget: int` |
+| the path | `GET /items/2` | `number: int` |
+| the body (a `POST` form) | `POST /items/add` with `name=milk&price=150` | `name: Annotated[str, Form()]` |
 
-- In all three cases the values arrive as **parameters** of our function: the names listed between its parentheses.
-- In most of the samples the routes are written `@router.get(...)` and `@router.post(...)`. They work like `@app.get(...)`; the difference is explained near the end of this lecture.
+- In all three cases the values arrive as **parameters** of our function. The next three steps show them one by one.
 
 Note:
 The names in a form (the attribute name of every field) and the pairs name=value were explained in the lecture on HTML.
 There is no automatic connection between a field of the page and a variable of the program. Every value makes a round trip: variable, template, page, request, parameter.
-A link can carry values in its query too: in 06-actors-click every actor of the list is a link to the address /?selected=3, with its own id.
 
 ---
 
-## A GET form: values in the address
+## Step 07: a GET form - the budget
+
+> *Is my budget enough for the list?* A question that changes nothing is sent with `GET`: its values travel in the address.
 
 ```html
-<form method="get">
-    First argument: <input name="x" value="{{ x }}" />
-    ...
-    <button formaction="/min-max/minimum">Determine Minimum</button>
+<form method="get" action="/">
+    My budget: <input name="budget" value="{{ budget }}" size="6"> RSD
+    <button>Check</button>
 </form>
 ```
 
 ```python
-@router.get("/min-max/minimum")
-def minimum(request: Request, x: float, y: float, z: float, w: float, t: float):
-    smallest = x
-    ...
-    return render(request, x, y, z, w, t, result=smallest)
+@app.get("/")
+def index(request: Request, budget: int = 5000):
+    total = total_price(items)
+    return templates.TemplateResponse(
+        request, "index.html", {"title": title, "items": items, "total": total, "budget": budget}
+    )
 ```
 
-- The browser asks for `/min-max/minimum?x=0&y=-1.5&z=1.5&w=2&t=-0.7`.
-- Every value goes to the parameter that has the **same name** as the field. `x: float` gives its type, a decimal number: FastAPI turns the text `0` into the number `0.0`.
-- The function sends the numbers back to the template, so the form shows them again.
+- The parameter `budget` gets the value of the field **with the same name**.
+- `budget: int`: FastAPI turns the text `6000` into a number. `= 5000`: no budget sent.
 
-Sample: `03-python-fastapi/pages/min_max.py`
+Sample: `shopping-list/07-budget-get`
+
+---
+
+## The page answers the question
+
+> The function sends the budget back to the template. The template compares it with the total.
+
+```html
+{% if total <= budget %}
+<p>The budget is enough: {{ budget - total }} RSD remain.</p>
+{% else %}
+<p>The budget is too small: {{ total - budget }} RSD are missing.</p>
+{% endif %}
+```
+
+- `{% else %}` of an `if`: the HTML that is sent when the condition does not hold - as `else:` in Python.
+- `budget` is also the value of the field (`value="{{ budget }}"`): the form shows the number that was sent.
+- Nothing is changed on the server, and nothing is remembered: the budget lives only in the address.
+
+Sample: `shopping-list/07-budget-get/templates/index.html`
 
 Note:
-render is a small function of the same module. It fills the template min_max.html with the five numbers and the result.
-The fields of the sample are in the cells of a table; the form has five fields and four buttons.
+The form is in templates/index.html, below the total.
+The total of the three items is 5870 RSD. Without a budget in the address, the page uses 5000, and 870 RSD are missing.
 
 ---
 
 ## The answer to a GET form
 
+> The button sends the form: the browser asks for a new page, with the value of the field in the address.
+
 <div class="columns"><div>
 
-![The page Minimum and Maximum after the button Determine Minimum: the address ends with ?x=0&y=-1.5&z=1.5&w=2&t=-0.7, the fields show the five numbers, and the result is -1.5](images/fastapi-get-form.png)
+![The page of step 07 after the budget 6000 was sent: the address localhost:8000/?budget=6000, the field shows 6000, and the sentence The budget is enough: 130 RSD remain.](images/fastapi-budget-get.png)
 
 </div><div>
 
-- The address bar shows the request: after the `?` comes every field of the form, as `name=value`, separated by `&`.
-- The page is new, made by the function `minimum`. It shows the five numbers again - now as `0.0` and `2.0`, because they have been turned into numbers - and the result.
+- The address bar shows the request: after the `?` come the fields of the form as `name=value`, separated by `&`.
+- The page is new, made by the function `index`: it got `budget = 6000`, and sent it back into the field.
 - This address can be saved, or sent to somebody: it gives the same page again.
 
 </div></div>
 
----
-
-## A POST form: values in the body
-
-```html
-<form method="post">
-    Input: <input name="text" value="{{ user_input }}" />
-    <button formaction="/append-clear/write">Write</button>
-    <button formaction="/append-clear/clear">Clear</button>
-</form>
-```
-
-```python
-@router.post("/append-clear/write")
-def write(text: Annotated[str, Form()] = ""):
-    """Executed when the button "Write" is pressed; `text` is the content of the input field."""
-    ...
-```
-
-- The value travels in the **body** of the request (`text=Hello`), not in the address.
-- `Annotated[str, Form()]`: a text (`str`) that FastAPI takes from the form. Without `Form()` it would look for the value in the address.
-- `= ""` is the value that is used when the field is left empty.
-
-Sample: `03-python-fastapi/pages/append_clear.py`
-
 Note:
-The function appends the text to the output, writes a line with print(), and sends the browser back to the page (Post/Redirect/Get, later in this lecture).
-
----
-
-## Values in the path
-
-```html
-{% for a in actors %}
-<li><a href="/actordetail/{{ a.id }}">{{ a.first_name }} {{ a.last_name }}</a></li>
-{% endfor %}
-```
-
-```python
-@router.get("/actordetail/{actor_id}")
-def show(request: Request, actor_id: int):
-    selected_actor = find_actor(actor_service.get_actors(), actor_id)   # the service: later
-```
-
-- `{actor_id}` in the route is a place for a value: `/actordetail/1`, `/actordetail/2` ...
-- The value goes to the parameter with the same name, as a whole number (`int`).
-- Typical use: an address for **every item** of a list.
-- If there is no actor with that number, the function answers `404 Not Found`.
-
-Sample: `04-python-fastapi-actors/10-actors-navigation`
-
-Note:
-The files: pages/actor_detail.py and templates/actors.html. The link of the sample contains more: the badge with the id, the date of birth and the country.
-The 404 is produced in find_actor: raise HTTPException(status_code=404, detail="Actor not found").
+6000 - 5870 = 130.
+Demonstration: change the number in the address bar by hand, and press Enter: the same page, for another budget. A link can carry values in the same way: <a href="/?budget=10000">.
 
 ---
 
 ## Conversion and validation
 
-What happens when the user types `abc` where a number is expected?
+> What happens when the user types `abc` where a number is expected?
 
 ```text
-http://localhost:8000/min-max/minimum?x=abc&y=-1.5&z=1.5&w=2&t=-0.7
+http://localhost:8000/?budget=abc
 ```
+
+```json
+{"detail":[{"type":"int_parsing","loc":["query","budget"],
+  "msg":"Input should be a valid integer, unable to parse string as an integer","input":"abc"}]}
+```
+
+- FastAPI converts every value to the type of its parameter. The text `abc` cannot become an `int`.
+- Our function **is not called at all**. The answer is `422 Unprocessable Content`, with this message in JSON: where the value was (`query`, `budget`) and what is wrong with it.
+- The same happens for `5000.50` (an `int` has no decimals). So inside the function we can rely on the types: `budget` is always a whole number.
+
+Note:
+The browser shows the JSON in one line; it is broken in two on the slide.
+An empty field of a GET form arrives as an empty text and is reported like abc. "Field required" is reported when a parameter without a default value is not in the address at all.
+With Python 3.12 the status line says 422 Unprocessable Entity - the older name of the same code.
+
+---
+
+## Step 08: values in the path - a page for every item
+
+> Every item deserves a page of its own, with an address of its own: `/items/0`, `/items/1`, `/items/2` ...
+
+```python
+@app.get("/items/{number}")
+def item_detail(request: Request, number: int):
+    if number < 0 or number >= len(items):
+        raise HTTPException(status_code=404, detail="Item not found")
+    item = items[number]
+    price_with_vat = round(item["price"] * 1.2, 2)
+    return templates.TemplateResponse(
+        request, "item_detail.html", {"item": item, "price_with_vat": price_with_vat}
+    )
+```
+
+- `{number}` in the route is a place for a value. The value goes to the parameter with the same name, as a whole number (`int`).
+- The number is the position of the item in the list, counted from 0. For a number that is not in the list, `raise HTTPException(...)` stops the function, and FastAPI answers `404 Not Found`.
+
+Sample: `shopping-list/08-item-path/main.py`
+
+Note:
+HTTPException is imported from fastapi, like FastAPI and Request.
+raise stops the function with an error, as an error in a program stops it (module 02: catching errors). FastAPI turns this error into the answer {"detail":"Item not found"} with the status 404.
+/items/abc gets 422, as in the previous slide: the value is in the path ("loc":["path","number"]).
+The price with VAT is calculated and rounded in Python: in the template, a price like 333 * 1.2 would show as 399.59999999999997.
+
+---
+
+## A link for every item
+
+> The list now leads to the pages of the items. The change is made in one place: the component.
 
 <div class="columns"><div>
 
-- FastAPI converts every value to the type of its parameter. The text `abc` cannot become a `float`.
-- Our function **is not called at all**. The answer is `422 Unprocessable Content`.
-- The application `03-python-fastapi` answers with the page *Invalid input*.
+```html
+{% macro ShoppingItem(number, item) %}
+<li>
+    <a href="/items/{{ number }}">{{ item.name }}</a>:
+    {{ item.price }} RSD
+    {% if item.price >= 1000 %}
+    <strong>expensive</strong>
+    {% endif %}
+</li>
+{% endmacro %}
+```
+
+```html
+{% for item in items %}
+{{ ShoppingItem(loop.index0, item) }}
+```
 
 </div><div>
 
-![The page Invalid input, with the message: x: Input should be a valid number, unable to parse string as a number](images/fastapi-invalid-input.png)
+![The page of the item number 2 at localhost:8000/items/2: the heading BACKPACK, Price: 4500 RSD, with VAT 5400.0 RSD, and the link Back to the list](images/fastapi-item-path.png)
+
+- Inside a loop, `loop.index0` is the number of the pass, from 0: the position of the item.
 
 </div></div>
 
-- The same happens for a required value that is missing or empty, and for `2,5` (write `2.5`).
-- So inside the function we can rely on the types: `x` is always a number.
+Sample: `shopping-list/08-item-path/templates`
 
 Note:
-The page is made in main.py by the function invalid_input, registered with @app.exception_handler(RequestValidationError), and the template error.html.
-Without such a function FastAPI sends the same information as JSON. The actors application does that: try /actordetail/abc.
-The messages: an empty field of a GET form arrives as an empty text and is reported like abc. "Field required" is reported when the name is not in the address at all, and for an empty field of a POST form. A parameter with a default value (= "") is not required.
-With Python 3.12 the status line says 422 Unprocessable Entity - the older name of the same code.
+The page of an item is the template item_detail.html, which extends the layout like the other pages. It shows the name with the filter upper, the price, and price_with_vat, which the function has calculated.
+loop.index counts from 1. loop.last is true in the last pass.
 
 ---
 
@@ -739,103 +989,159 @@ def square_in_path(request: Request, n: int):
 {% endblock %}
 ```
 
-- Without `= 0`, the address `/square` alone would get 422. `my-site` has no page *Invalid input*: FastAPI answers with JSON.
+- Without `= 0`, the address `/square` alone would get 422.
 
 </details>
 
 ---
 
-## Buttons: every button has its function
+## Step 09: a POST form - a new item
+
+> Adding an item **changes** the list. Such a request is sent with `POST`: its values travel in its body.
 
 ```html
 <form method="post">
-    <button class="btn btn-outline-primary" formaction="/inc-dec/increment">Increase</button>
-    <button class="btn btn-outline-secondary" formaction="/inc-dec/decrement">Decrease</button>
+    Name: <input name="name" size="12">
+    Price: <input name="price" size="6"> RSD
+    <button formaction="/items/add">Add</button>
+    <button formaction="/items/clear">Clear the list</button>
 </form>
 ```
 
-| The user | The request | The function |
-|---|---|---|
-| opens the page | `GET /inc-dec` | `show` |
-| presses *Increase* | `POST /inc-dec/increment` | `increment_count` |
-| presses *Decrease* | `POST /inc-dec/decrement` | `decrement_count` |
-
-- A button cannot call a function directly. It **sends its form** to an address, and the route of that address leads to the function.
-- `formaction` gives the address for one button. So several buttons can share one form - and its fields.
-
-Sample: `03-python-fastapi/pages/inc_dec.py`
-
-Note:
-A form with one button does not need formaction: the address is in the attribute action of the form (see incrementer.html).
-The whole application is a list of such rows: method + address, and the function that answers.
-
----
-
-## GET or POST?
-
-| | `GET` | `POST` |
-|---|---|---|
-| The values travel | in the address: `?x=0&y=-1.5` | in the body of the request |
-| We use it for | **asking**: a calculation, a search | **changing**: saving, adding, deleting |
-| Sending the same request again | is harmless | repeats the change |
-| The address of the result | can be saved, or sent to somebody | cannot |
-| In the samples | `min_max.py`, `geometry.py` | `incrementer.py`, `append_clear.py` |
-
-- A link, and an address typed by hand, always send a `GET`.
-- The rule: a `GET` request must not change the data of the application.
-- The pages that only calculate keep nothing on the server: the numbers travel in the address, and come back in the page.
-
-Note:
-An HTML form knows only GET and POST. That is why deleting an actor is a POST to an address that ends with /delete (step 12).
-The messages of the actors application are written at GET requests too. Like the lines of the terminal, they are a record of what happened - not a change that the user asked for.
-
----
-
-## Where do the values live between requests?
-
-- HTTP is **stateless**, and the variables inside a function disappear when the function ends.
-- What an application has to remember is called its **state**. Here it is kept in a **global variable**: written in the module (the `.py` file), outside of the functions:
-
 ```python
-current_count = 42  # an integer (type int)
-
-
-@router.post("/incrementer")
-def increment_count():
-    global current_count  # the function changes the variable defined outside of it
-
-    current_count = current_count + 1
-    ...
+@app.post("/items/add")
+def add_item(name: Annotated[str, Form()], price: Annotated[int, Form()]):
+    """Executed when the button Add is pressed: the new item is appended to the list."""
+    items.append({"name": name, "price": price})
+    return RedirectResponse("/", status_code=status.HTTP_303_SEE_OTHER)
 ```
 
-- It is simple - but the variable is **shared by all users**, and it is **lost when the program restarts**.
-- Later the data moves into *services*, and in the end into a database.
+- `@app.post(...)`: the route of a `POST`. Parameters: named as the fields.
+- `Form()`: the value comes from the form. A price `abc`, an empty field: `422`.
 
-Sample: `03-python-fastapi/pages/incrementer.py`
+Sample: `shopping-list/09-add-post`
 
 Note:
-Demonstration: open the page in two different browsers - both show and change the same number.
-With reload=True every saved change of a .py file restarts the program, and the counter is 42 again.
-Global variables and the word global were explained in the lecture Introduction to Python (12_global.py of 02-python-intro).
+The last line of the function: the next slide.
+Annotated[int, Form()] is a whole number that FastAPI takes from the form. Without Form() it would look for the value in the address.
+Annotated is imported from typing; Form and status from fastapi; RedirectResponse from fastapi.responses.
+An empty field of a POST form is reported as "Field required": both fields are required, because the parameters have no default values.
 
 ---
 
 ## Post/Redirect/Get
 
+> After a `POST`, the function sends no page: it sends the browser **back to the page**, which it asks for with a `GET`.
+
 ![A POST is answered with 303 See Other, and then the browser asks for the page with a GET](images/fastapi-post-redirect-get.svg)
 
 ```python
-    return RedirectResponse("/incrementer", status_code=status.HTTP_303_SEE_OTHER)
+    return RedirectResponse("/", status_code=status.HTTP_303_SEE_OTHER)
 ```
 
-- In the samples of this part of the course, every function for a `POST` ends with such a line. Refreshing the page (F5) then repeats only the harmless `GET`, never the change.
+- Every function for a `POST` ends so. F5 then repeats only the harmless `GET`.
 
 Note:
+Refreshing the page (F5) repeats the last request: with this line it is the GET of the page, never the change.
 status.HTTP_303_SEE_OTHER is the number 303, written with a name.
 The status code has to be given: without it RedirectResponse answers 307, and then the browser repeats the POST at the new address.
-If the POST function returned the page itself, a refresh would send the form again (the browser asks first), and the counter would be increased once more.
-A second advantage: every page is built in one place only, in its function show.
-Demonstration of the problem: the address /process-form of the first part of the course answers a POST with the page itself. Send the form of 01-html/06-forms/04-form-text-area.html and refresh the result: the browser asks whether the form should be sent again.
+If the POST function returned the page itself, a refresh would send the form again (the browser asks first), and the item would be added once more.
+A second advantage: the page is built in one place only, in the function index.
+
+---
+
+## Buttons: every button has its function
+
+> A button cannot call a Python function. It sends its form to an address - and the route of that address leads to the function.
+
+| The user | The request | The function |
+|---|---|---|
+| opens the page | `GET /` | `index` |
+| presses *Add* | `POST /items/add` with `name=milk&price=150` | `add_item` |
+| presses *Clear the list* | `POST /items/clear` | `clear_items` |
+
+- `formaction` gives the address for one button. So two buttons can share one form - and its fields.
+- A form with one button does not need it: the address is in the attribute `action` of the form, as in the budget form of step 07.
+
+Note:
+The whole application is a list of such rows: method + address, and the function that answers.
+The button Clear the list sends the fields too; its function simply does not use them.
+
+---
+
+## Where does the list live between requests?
+
+> HTTP is stateless, and the local variables of a function disappear when the function ends. The list has to live somewhere else.
+
+```python
+@app.post("/items/clear")
+def clear_items():
+    """Executed when the button Clear the list is pressed."""
+    global items  # the function gives the variable of the module a new value
+    items = []
+    return RedirectResponse("/", status_code=status.HTTP_303_SEE_OTHER)
+```
+
+- What the application remembers is its **state**: here the global variable `items`.
+- `items.append(...)` changes the list. `items = []` gives the name a new value: `global`.
+- The list is **shared by all users**, and **reset when the program restarts**.
+
+Sample: `shopping-list/09-add-post/main.py`
+
+Note:
+items is written in main.py outside of all the functions: a global variable. add_item only calls a method of the list (append), so it needs no global; clear_items assigns to the name, as in module 02.
+Later the list moves into a service (step 10), and in module 06 into a database.
+Demonstration: open the page in two different browsers - both show and change the same list.
+With reload=True every saved change of a .py file restarts the program, and the list has its three items again.
+Without global in clear_items, Python would make a new local variable items, and the list of the module would stay as it was - no error, but nothing is cleared.
+
+---
+
+## GET or POST?
+
+> Two kinds of requests, for two kinds of jobs.
+
+| | `GET` | `POST` |
+|---|---|---|
+| The values travel | in the address: `/?budget=6000` | in the body of the request |
+| We use it for | **asking**: a calculation, a search, a page | **changing**: adding, deleting, saving |
+| Sending the same request again | is harmless | repeats the change |
+| The address of the result | can be saved, or sent to somebody | cannot |
+| In the shopping list | `/`, `/?budget=6000`, `/items/2` | `/items/add`, `/items/clear` |
+
+- A link, and an address typed by hand, always send a `GET`. The rule: a `GET` request must not change the data of the application.
+
+Note:
+An HTML form knows only GET and POST. That is why clearing the list is a POST to an address that ends with /clear, and deleting an actor in module 04 a POST to an address that ends with /delete.
+
+---
+
+## Automatic escaping
+
+> The user can type anything into a form - also HTML. What does the page do with it?
+
+<div class="columns"><div>
+
+The name `<b>bread</b>`, added with the form, is shown as text:
+
+![The list after adding the item with the name <b>bread</b>: the tags are shown as text, not as bold letters](images/fastapi-escaping.png)
+
+</div><div>
+
+The browser receives:
+
+```html
+<a href="/items/4">&lt;b&gt;bread&lt;/b&gt;</a>
+```
+
+</div></div>
+
+- Every value is **escaped**: the characters that have a meaning in HTML are replaced (`<` by `&lt;`, `>` by `&gt;`, `&` by `&amp;`, and the quotation marks). The browser shows the text exactly as it was typed.
+- Why it matters: without escaping, anybody could type HTML - or a script - into a form, and it would become a part of our page.
+
+Note:
+Demonstration: add an item with HTML in its name, then look at the source of the page.
+Escaping is switched on by Jinja2Templates of FastAPI for the templates whose names end with .html.
 
 ---
 
@@ -876,7 +1182,7 @@ def vote_yes():
 </form>
 ```
 
-- `vote_no` is the same, with `no_votes`.
+- `vote_no` is the same, with `no_votes`. A number is changed by an assignment, so both functions need `global`.
 
 </details>
 
@@ -885,156 +1191,43 @@ A frequent mistake: the function changes the number without global. Python then 
 
 ---
 
-## The folders of an application
+## Step 10: the application in modules
+
+> `main.py` of step 09 holds everything: the data, the calculations and five routes. A larger application is split into **modules** - files with one job each.
 
 ```text
-03-python-fastapi/
-    main.py          creates the application and adds all the pages to it
-    templating.py    the template engine, shared by all the pages
-    pages/           one Python module per page             incrementer.py
-    templates/       one template per page, the layout      incrementer.html
-    static/          files that are sent unchanged          css/app.css
-    models/          data classes that describe the data    actor.py
-    helpers/         functions used by several pages        mathematics.py
+10-modules/
+    main.py                     creates the application and adds the pages to it
+    templating.py               the template engine, shared by all the pages
+    pages/
+        shopping_list.py        the page /, and the functions of its two buttons
+        item_detail.py          the page of one item: /items/0, /items/1 ...
+        about.py                the page /about
+    services/
+        item_service.py         the list of the items, and the functions that work with it
+    templates/                  the same templates as in step 09
+    static/                     the same style sheet
 ```
 
-- A page is made of two files with the same name: `pages/incrementer.py` and `templates/incrementer.html`.
-- **Static files** (style sheets, images) are not templates. One line of `main.py` says that an address like `/static/css/app.css` is answered with the file itself:
+- The application does exactly what step 09 does. Only the Python code is arranged differently.
+- The actors application of module 04 has the same folders.
 
-```python
-app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
-```
+Sample: `shopping-list/10-modules`
 
 Note:
-Static files are sent as they are, like the pages of the first part of the course. Bootstrap is linked from a CDN in the layout.
-The actors application has the same structure, with the folder services in the place of helpers.
+pages and services are packages: folders of modules, each with a file __init__.py (module 02: Modules).
+In module 04 the pages are split into modules in step 10, and the first service appears in step 08.
 
 ---
 
-## One module per page
+## One module per page: APIRouter
 
-```python
-# pages/incrementer.py
-router = APIRouter()
-
-
-@router.get("/incrementer")
-def show(request: Request):
-    ...
-```
-
-```python
-# main.py
-from pages import hello_world, incrementer, index
-...
-app.include_router(incrementer.router)
-```
-
-- In the module of a page the routes are written with `@router.get(...)`: an `APIRouter` collects the routes of one module.
-- `app.include_router(...)` adds them to the application.
-- A new page: a module in `pages`, a template in `templates`, and two additions in `main.py` - the import and `include_router`.
-
-Note:
-The import in main.py of the sample lists all the modules of the folder pages.
-In 03-python-fastapi a new page also needs a line in the list MENU (templating.py), so that it appears in the menu.
-In the actors application the pages are split into modules in step 10.
-
----
-
-## Services: modules that do a job for the pages
-
-```python
-# services/actor_service.py
-_actors: list[Actor] | None = None        # None: the file has not been read yet
-
-
-def get_actors() -> list[Actor]:
-    global _actors
-    if _actors is None:
-        _actors = ...                     # read from sample-data/actors.json
-    return _actors
-```
-
-```python
-# pages/actors.py
-from services import actor_service
-
-
-@router.get("/actors")
-def show(request: Request):
-    actors = actor_service.get_actors()
-```
-
-- A **service** is a module with the functions that do one job for the pages. This one obtains the actors.
-- The page only calls `actor_service.get_actors()`. It does not know where the actors come from.
-
-Samples: `04-python-fastapi-actors/08-actors-service-data`, `10-actors-navigation`
-
-Note:
-The service first appears in step 08; there the function is index, in main.py. The code of the slide is from step 10, shortened: services/actor_service.py and pages/actors.py.
-The statement global is explained in the lecture Introduction to Python: the function assigns to a variable of the module.
-In this module the actors come from a file. At the end of the course they come from a database: the functions of actor_service.py are written anew, and the pages stay almost as they are. A page that only reads the actors, such as the dashboard, does not change at all.
-Step 09 adds a second service, services/messaging_service.py, which is used by the pages and by the actor service.
-
----
-
-## One service for all the pages
-
-![Three pages - dashboard, actors and actor detail - each call actor_service.get_actors(). There is only one module services/actor_service.py, with one variable _actors: the list of the actors, read once from actors.json.](images/fastapi-one-service.svg)
-
-A module is loaded only once, so its variable `_actors` exists only once: every page gets the **same list**, and an actor changed on one page is changed on all of them.
-
-Sample: `04-python-fastapi-actors/10-actors-navigation/services/actor_service.py`
-
-Note:
-If every page read the file itself, every page would have its own copy of the actors: an actor added on one page would not exist on another - and every page would have to know where the actors come from.
-
----
-
-## When something goes wrong
-
-| The browser shows | Status | The usual cause |
-|---|---|---|
-| `{"detail":"Not Found"}` | `404` | a mistake in the address: there is no such route |
-| the page *Invalid input* | `422` | a value cannot be converted, or it is missing |
-| the page *An error has occurred* | `500` | an error in our program |
-
-For an error in the program, the details are in the **terminal**. Read the *traceback* from the bottom:
-
-```text
-  File ".../03-python-fastapi/pages/function_guessing.py", line 91, in start_game
-    envisioned_number = random.randint(lower_limit, upper_limit)  # both limits are included
-  ...
-ValueError: empty range in randrange(10, 2)
-```
-
-- The last line names the error. Above it, look for the last line that mentions one of **our** files.
-- If no page opens at all, a mistake in the code has stopped the restart. The terminal shows the file and the line. Correct it and save.
-
-Note:
-Demonstration: in the guessing game (Functions - Guessing) enter a lower limit that is greater than the upper limit, and press Start Game. The slide shows the limits 10 and 1: randint(10, 1) calls randrange(10, 2).
-The two pages are made in main.py of 03-python-fastapi (the functions invalid_input and program_error). An application without them answers 422 with JSON, and 500 with the text Internal Server Error.
-A wrong name of a template also ends as 500: the terminal says TemplateNotFound.
-The mistake that stops the restart is usually a SyntaxError, for example a missing colon. After the correction is saved, the application starts again by itself.
-
----
-
-<!-- .slide: class="exercise" -->
-## Exercise 6: a new page in a copy of `03-python-fastapi`
-
-1. `pages/greeting.py`: the route `GET /greeting` with the parameter `name: str = "stranger"`.
-2. `templates/greeting.html` extends `layout.html`: a GET form with the field `name`, and *Hello, Ana!*
-3. Register the page: the import and `include_router` in `main.py`, the line `("Greeting", "/greeting")` in the section *Basics* of `MENU` (`templating.py`).
-4. A mistake on purpose: `"greetings.html"` in `greeting.py`. Read the page and the terminal, then correct it.
-
-Expected: *Greeting* in the menu; `/greeting?name=Ana` shows *Hello, Ana!*, `/greeting` *Hello, stranger!*; the mistake gives the page *An error has occurred* with `TemplateNotFound`. *About 15 minutes.*
-
-<details><summary>Solution</summary>
+> A page is now a module of its own. Its routes are collected by a *router*, and `main.py` adds the routers to the application.
 
 <div class="columns"><div>
 
 ```python
-# pages/greeting.py
+# pages/about.py
 from fastapi import APIRouter, Request
 
 from templating import templates
@@ -1042,21 +1235,181 @@ from templating import templates
 router = APIRouter()
 
 
-@router.get("/greeting")
-def show(request: Request, name: str = "stranger"):
+@router.get("/about")
+def show(request: Request):
     return templates.TemplateResponse(
-        request, "greeting.html", {"name": name}
+        request, "about.html"
     )
 ```
 
+</div><div>
+
 ```python
 # main.py
-from pages import (
-    ...
-    greeting,
-    ...
-)
-app.include_router(greeting.router)
+from pages import about, item_detail, shopping_list
+from templating import BASE_DIR
+
+app = FastAPI(title="Shopping list")
+# here the line app.mount(...) of step 05
+
+app.include_router(shopping_list.router)
+app.include_router(item_detail.router)
+app.include_router(about.router)
+```
+
+</div></div>
+
+- In a module of a page the routes are written `@router.get(...)`, `@router.post(...)`: an `APIRouter` collects them. `app.include_router(...)` adds them to the application.
+- `templates` comes from the module `templating.py`, so that every page uses the same template engine.
+
+Note:
+The return of about.py is broken into three lines on the slide. main.py also imports uvicorn, FastAPI and StaticFiles at its beginning, and ends with the two lines that start the server, as before.
+A new page: a module in pages, a template in templates, two lines in main.py (the import and include_router), and a link in menu.html.
+
+---
+
+## A service: the module that keeps the list
+
+> The list, and the functions that work with it, move into one module. The pages only call its functions.
+
+<div class="columns"><div>
+
+```python
+# services/item_service.py
+_items = [
+    {"name": "notebook", "price": 1250},
+    {"name": "pen", "price": 120},
+    {"name": "backpack", "price": 4500},
+]
+
+
+def get_items() -> list[dict]:
+    """Returns all the items."""
+    return _items
+
+
+def add_item(name: str, price: int) -> None:
+    """Appends a new item to the list."""
+    _items.append({"name": name, "price": price})
+```
+
+</div><div>
+
+- A **service** is a module with the functions that do one job for the pages.
+- This one has five: `get_items`, `get_item`, `add_item`, `clear_items`, `total_price`.
+- `_items`: the underscore says that only this module uses the variable. A page does not know where the items are kept.
+
+</div></div>
+
+Sample: `shopping-list/10-modules/services/item_service.py` - the list, and two of its five functions
+
+Note:
+get_item(number) returns the item, or None when there is no such item (module 02: a function that looks for something returns it, or None). clear_items needs global, as in step 09. total_price is the loop of step 03.
+In module 06 the items of a service come from a database: the functions of the service are written anew, and the pages stay as they are.
+
+---
+
+## A page calls the service
+
+> The page of an item asks the service for the item: `get_item` returns it, or `None` if there is no such item.
+
+```python
+# pages/item_detail.py
+from fastapi import APIRouter, HTTPException, Request
+
+from services import item_service
+from templating import templates
+
+router = APIRouter()
+
+
+@router.get("/items/{number}")
+def show(request: Request, number: int):
+    item = item_service.get_item(number)
+    if item is None:
+        raise HTTPException(status_code=404, detail="Item not found")
+    price_with_vat = round(item["price"] * 1.2, 2)
+    return templates.TemplateResponse(
+        request, "item_detail.html", {"item": item, "price_with_vat": price_with_vat}
+    )
+```
+
+Note:
+The sample: shopping-list/10-modules/pages/item_detail.py. The page decides only what it shows; where the items are kept is the business of the service.
+
+---
+
+## One service for all the pages
+
+> A module is loaded only once, so `_items` exists only once: every page works with the **same list**.
+
+![Two pages call the functions of the one module services/item_service.py: get_items, add_item and get_item. The module has one variable _items; milk, added by the button Add, is there for every page.](images/fastapi-one-service.svg)
+
+Note:
+An item added on one page is there on every other.
+If every page kept its own list, an item added on the page / would not exist on the page /items/3 - and every page would have to know how the items are kept.
+
+---
+
+## When something goes wrong
+
+> Mistakes are normal while an application is written. The status of the answer says where to look.
+
+| The browser shows | Status | The usual cause |
+|---|---|---|
+| `{"detail":"Not Found"}` | `404` | a mistake in the address: there is no such route (or our `HTTPException`) |
+| `{"detail":[{"type":"int_parsing", ...` | `422` | a value cannot be converted, or it is missing |
+| `Internal Server Error` | `500` | an error in our program: the details are in the **terminal** |
+
+Step 08 without its check, for the address `/items/7` - the end of the traceback in the terminal:
+
+```text
+  File ".../shopping-list/08-item-path/main.py", line 53, in item_detail
+    item = items[number]
+           ~~~~~^^^^^^^^
+IndexError: list index out of range
+```
+
+- Read it from the bottom: the last line names the error. Above it, look for the last line that mentions one of **our** files.
+
+Note:
+The traceback of a web application is long: most of its lines are in the files of FastAPI and Starlette. Only the end matters - the last line that mentions our file, and the error.
+If no page opens at all, a mistake in the code has stopped the restart (usually a SyntaxError, for example a missing colon). The terminal shows the file and the line. Correct it and save: the application starts again by itself.
+A wrong name of a template also ends as 500: the terminal says TemplateNotFound.
+
+---
+
+<!-- .slide: class="exercise" -->
+## Exercise 6: a new page in a copy of step 10
+
+1. `pages/stats.py`: the route `GET /stats`. It sends the template the number of the items and their total, from the functions of `item_service`.
+2. `templates/stats.html` extends `layout.html`: *Items: 3, total: 5870 RSD.*
+3. Add the page to the application: the import and `include_router` in `main.py`, and a link *Statistics* in `menu.html`.
+4. A mistake on purpose: `"stat.html"` in `stats.py`. Read the browser and the terminal, then correct it.
+
+Expected: *Statistics* in the menu; after adding an item, the numbers change; the mistake gives `Internal Server Error`, and the terminal ends with `jinja2.exceptions.TemplateNotFound: 'stat.html' not found in search path: ...` *About 15 minutes.*
+
+<details><summary>Solution</summary>
+
+<div class="columns"><div>
+
+```python
+# pages/stats.py
+from fastapi import APIRouter, Request
+
+from services import item_service
+from templating import templates
+
+router = APIRouter()
+
+
+@router.get("/stats")
+def show(request: Request):
+    count = len(item_service.get_items())
+    total = item_service.total_price()
+    return templates.TemplateResponse(
+        request, "stats.html", {"count": count, "total": total}
+    )
 ```
 
 </div><div>
@@ -1064,20 +1417,24 @@ app.include_router(greeting.router)
 ```html
 {% extends "layout.html" %}
 
-{% block title %}Greeting{% endblock %}
+{% block title %}Statistics{% endblock %}
 
 {% block content %}
-<h1>Greeting</h1>
-<form method="get" action="/greeting">
-    Your name:
-    <input name="name" value="{{ name }}" />
-    <button>Greet me</button>
-</form>
-<p>Hello, {{ name }}!</p>
+<h1>Statistics</h1>
+<p>Items: {{ count }}, total: {{ total }} RSD.</p>
 {% endblock %}
 ```
 
-- The terminal shows the same error at its last line: `jinja2.exceptions.TemplateNotFound`.
+```python
+# main.py
+from pages import about, item_detail, shopping_list, stats
+...
+app.include_router(stats.router)
+```
+
+```html
+<a href="/stats">Statistics</a>
+```
 
 </div></div>
 
@@ -1088,20 +1445,41 @@ app.include_router(greeting.router)
 ## Summary
 
 - A dynamic page is built **on the server**, for every request: a route leads to a function, and the function fills a template.
-- **Jinja2**: `{{ value }}`, `{% if %}`, `{% for %}`; layouts and components keep every piece of HTML in one place.
-- Values come from the user only **in a request** - in the query, in the body of a form, or in the path - and arrive as typed parameters of the function.
+- **Jinja2**: `{{ value }}`, `{% for %}`, `{% if %}`; a layout and components keep every piece of HTML in one place.
+- Values come from the user only **in a request** - in the query, in the path, or in the body of a form - and arrive as typed parameters of the function.
 - `GET` asks, `POST` changes - and then redirects to a `GET`.
-- The server does not remember by itself: the state lives in variables of the program, later in services and in a database.
-
-Next: the actors application of module 04, built step by step with the ideas of this lecture.
+- The server does not remember by itself: the state lives in variables of the program - in a service, and in module 06 in a database.
 
 Note:
-Things to try, with the application 03-python-fastapi running:
-1. Open the page Incrementer, press the button, and look at the source of the page.
-2. Change the heading in templates/incrementer.html, save the file, and refresh the page.
-3. Change 42 into 100 in pages/incrementer.py, save the file, and watch the terminal. The application restarts, and the counter starts from 100.
-4. Type abc into a field of the page Min Max 5 (section Branches) and press a button.
-5. Add the line print("increased") to the function increment_count: before the line with return, and with the same indentation as that line. Press the button and watch the terminal.
+Things to try, with step 09 running:
+1. Add an item, and look at the source of the page.
+2. Change the heading in templates/index.html, save the file, and refresh the page.
+3. Change the price of the pen in main.py, save the file, and watch the terminal: the application restarts, and the list has its three items again.
+4. Type abc into the field of the budget and press Check.
+5. Add the line print("added", name) to the function add_item, before its return and with the same indentation. Add an item and watch the terminal.
+
+---
+
+## Next: the actors application
+
+> Module 04 builds another application - *Vanity Fair*, a list of actors - with the ideas of this lecture.
+
+| Step of module 04 | What it uses | In the shopping list |
+|---|---|---|
+| `01-actors-new` | a counter: a global variable, a `POST` form, Post/Redirect/Get | step 09 |
+| `02-actors-display` | values in a template, a component | steps 02, 06 |
+| `03-actors-model` | an object of a data class instead of a dictionary | (module 02) |
+| `05-actors-list` | a list, and a loop in the template | step 03 |
+| `06-actors-click` | a value in the address: `/?selected=3` | step 07 |
+| `08-actors-service-data` | a service | step 10 |
+| `10-actors-navigation` | pages with `APIRouter`, a value in the path | steps 08, 10 |
+| `11-actors-service-add` | two buttons in one form | step 09 |
+
+- `actor.first_name` - a field of an object of the data class `Actor` - is read with the same dot as `item.name`.
+
+Note:
+Data classes are the end of the lecture on Python (16_data_classes.py of 02-python-intro).
+More samples: the main folder of 03-python-fastapi holds a larger application (python main.py there, then localhost:8000). It has a small page for every topic of module 02 - variables, decisions, loops, functions, lists, data classes - with forms, and its own pages for the errors 422 and 500.
 
 ---
 

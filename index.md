@@ -73,11 +73,13 @@ classes, for records with named fields.
 ### 03 - Web applications with FastAPI
 
 A web page made by a Python program, at the moment of the request: routes and functions with FastAPI,
-HTML templates with Jinja2, forms, and the state of an application.
+HTML templates with Jinja2, forms, and the state of an application. The lecture builds one application step by
+step: the shopping list of module 02, now as a web page.
 
 - Lecture: [Introduction to FastAPI and Jinja2](presentations/03-01-fastapi-jinja2.md)
-- Samples: [03-python-fastapi](teaching-samples/03-python-fastapi/) - one web application with many small pages:
-  the Python of module 02, now in web pages; download: [03-python-fastapi.zip](https://kartelj.github.io/ekof_dss/downloads/03-python-fastapi.zip)
+- Samples: [03-python-fastapi](teaching-samples/03-python-fastapi/) - the shopping list of the lecture, in ten
+  steps (the folder `shopping-list`), and one larger application with a small page for every topic of module 02;
+  download: [03-python-fastapi.zip](https://kartelj.github.io/ekof_dss/downloads/03-python-fastapi.zip)
 
 ### 04 - One application, step by step
 

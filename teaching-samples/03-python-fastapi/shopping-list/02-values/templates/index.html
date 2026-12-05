@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>{{ title }}</title>
+</head>
+<body>
+    <h1>{{ title }}</h1>
+    <p>The first thing to buy: {{ item.name }}, {{ item.price }} RSD.</p>
+    <p>With VAT: {{ item.price * 1.2 }} RSD.</p>
+    <p>On the receipt: {{ item.name | upper }}</p>
+    <p><a href="/about">About this application</a></p>
+</body>
+</html>

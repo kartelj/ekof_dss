@@ -73,8 +73,9 @@ A web application is a folder with a file `main.py`. Start it in that folder:
 python main.py
 ```
 
-In modules 01 and 03 that folder is the folder of the module itself. In modules 04 and 06 a sample is a
-sub-folder of the module - go there first, e.g. `cd 13-actors-service-search` in the folder of module 04.
+In module 01 that folder is the folder of the module itself. In module 03 it is the folder of the module (a larger
+application), or a step of the shopping list - go there first, e.g. `cd shopping-list/01-first-page`. In modules
+04 and 06 a sample is a sub-folder of the module, e.g. `cd 13-actors-service-search` in the folder of module 04.
 
 Then open `http://localhost:8000`. Stop a program with `Ctrl+C`.
 While a program is running, it restarts by itself whenever you change and save one of its files.
@@ -83,6 +84,7 @@ While a program is running, it restarts by itself whenever you change and save o
 |---|---|---|
 | `01-html-css-bootstrap` | static pages: HTML, CSS and Bootstrap samples | `localhost:8000` |
 | `02-python-intro` | small programs, started by name: `python 01_hello.py` | (programs for the terminal) |
+| `03-python-fastapi/shopping-list/01...10` | the application of the lecture: the shopping list, built in 10 steps | `localhost:8000` |
 | `03-python-fastapi` | Python, shown through the pages of a small web application | `localhost:8000` |
 | `04-python-fastapi-actors/01...13` | one web application, built in 13 steps | `localhost:8000` |
 | `05-python-db-sqlite` | SQL scripts, and Python programs that use a database | (programs for the terminal) |

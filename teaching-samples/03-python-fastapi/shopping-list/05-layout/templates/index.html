@@ -1,0 +1,20 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<h1>{{ title }}</h1>
+<p>Things to buy: {{ items | length }}</p>
+<ul>
+    {% for item in items %}
+    <li>
+        {{ item.name }}: {{ item.price }} RSD
+        {# an item of 1000 RSD or more is marked #}
+        {% if item.price >= 1000 %}
+        <strong>expensive</strong>
+        {% endif %}
+    </li>
+    {% else %}
+    <li>The list is empty.</li>
+    {% endfor %}
+</ul>
+<p>Total: {{ total }} RSD</p>
+{% endblock %}
