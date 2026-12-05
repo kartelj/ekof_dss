@@ -28,7 +28,7 @@ RESTful service. The technologies are:
 | Web | `01-01-client-server-web`, `01-02-html`, `01-03-css`, `01-04-bootstrap` | `01-html-css-bootstrap` |
 | Python | `02-01-python-intro` | `02-python-intro` |
 | Web applications in Python | `03-01-fastapi-jinja2` | `03-python-fastapi`, `04-python-fastapi-actors` |
-| Databases | `05-01-relational-model`, `05-02-sql`, `05-03-sqlite` | `05-python-db-sqlite` |
+| Databases | `05-01-databases-sql` | `05-python-db-sqlite` |
 | The complete system | | `06-python-fastapi-sqlite` |
 
 Other files: `index.md` is the home page of the course, `downloads/` holds one ZIP archive of the samples
@@ -75,7 +75,7 @@ python main.py
 
 In module 01 that folder is the folder of the module itself. In module 03 it is the folder of the module (a larger
 application), or a step of the shopping list - go there first, e.g. `cd shopping-list/01-first-page`. In modules
-04 and 06 a sample is a sub-folder of the module, e.g. `cd 13-actors-service-search` in the folder of module 04.
+04, 05 and 06 a sample is a sub-folder of the module, e.g. `cd 13-actors-service-search` in the folder of module 04.
 
 Then open `http://localhost:8000`. Stop a program with `Ctrl+C`.
 While a program is running, it restarts by itself whenever you change and save one of its files.
@@ -87,7 +87,7 @@ While a program is running, it restarts by itself whenever you change and save o
 | `03-python-fastapi/shopping-list/01...09` | the application of the lecture: the shopping list, built in 9 steps | `localhost:8000` |
 | `03-python-fastapi` | Python, shown through the pages of a small web application | `localhost:8000` |
 | `04-python-fastapi-actors/01...13` | one web application, built in 13 steps | `localhost:8000` |
-| `05-python-db-sqlite` | SQL scripts, and Python programs that use a database | (programs for the terminal) |
+| `05-python-db-sqlite/shopping-list-db` | the shopping list of module 03, with its items in a SQLite database | `localhost:8000` |
 | `06-python-fastapi-sqlite/01...02` | the actors application, with its data in a SQLite database | `localhost:8000` |
 
 Each module has its own `README.md` with the details.

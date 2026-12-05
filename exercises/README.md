@@ -16,9 +16,7 @@ the task in brief, how to open or run the solution, and the expected results.
 | [Introduction to Bootstrap](../presentations/01-04-bootstrap.md) | The home page of Vanity Fair | [01-04-bootstrap](01-04-bootstrap/) |
 | [Introduction to Python](../presentations/02-01-python-intro.md) | The results of an exam | [02-01-python-intro](02-01-python-intro/) |
 | [Introduction to FastAPI and Jinja2](../presentations/03-01-fastapi-jinja2.md) | A small film site | [03-01-fastapi-jinja2](03-01-fastapi-jinja2/) |
-| [Introduction to databases and the relational model](../presentations/05-01-relational-model.md) | The loans of a library | [05-01-relational-model](05-01-relational-model/) |
-| [Introduction to SQL](../presentations/05-02-sql.md) | A cinema programme | [05-02-sql](05-02-sql/) |
-| [SQLite and Python](../presentations/05-03-sqlite.md) | A film catalogue | [05-03-sqlite](05-03-sqlite/) |
+| [Introduction to databases and SQL](../presentations/05-01-databases-sql.md) | The film site, with a database | [05-01-databases-sql](05-01-databases-sql/) |
 
-`python tests/smoke_test.py` checks the programs, SQL scripts and applications of this folder together with
+`python tests/smoke_test.py` checks the programs and applications of this folder together with
 the samples of the course.

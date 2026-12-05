@@ -1,71 +1,57 @@
 # 05 - Databases with SQLite
 
-SQLite is a relational DBMS that needs no installation and no server: a database is a single file,
-and the library that works with it is a part of Python.
+The sample of the lecture [Introduction to databases and SQL](../../presentations/05-01-databases-sql.md):
+the shopping list of module 03 (step 09), with its items in a SQLite database. SQLite needs no installation and no
+server: a database is a single file, and the module `sqlite3` that works with it is a part of Python.
 
-## The databases of the course
-
-```text
-cd database
-python create_databases.py
-```
-
-creates the two databases from the SQL scripts:
-
-| Database | Design | Scripts |
-|---|---|---|
-| `VanityFair01/VanityFair01.db` | everything about a film in one table, `movie` | `create-tables.sql`, `insert-table-data.sql` |
-| `VanityFair02/VanityFair02.db` | genres and states in tables of their own, referenced by foreign keys; a view | `create-tables.sql`, `create-views.sql`, `insert-table-data.sql` |
-
-```mermaid
-erDiagram
-    genre ||--o{ movie : "genre_id"
-    state ||--o{ movie : "state_id"
-    genre {
-        integer genre_id PK
-        text name
-        text short_name
-    }
-    state {
-        integer state_id PK
-        text name
-        text code
-    }
-    movie {
-        integer movie_id PK
-        text title
-        integer genre_id FK
-        integer state_id FK
-        integer lasting
-        real imdb_score
-        integer year
-        numeric profit
-    }
-```
-
-The files `queries.sql` contain the queries of the lecture *Introduction to SQL*. Execute them one by one in a tool
-for SQLite - for example the command-line shell `sqlite3`:
+## The shopping list, with a database
 
 ```text
-sqlite3 VanityFair02/VanityFair02.db
-sqlite> .headers on
-sqlite> .mode column
-sqlite> SELECT title, year FROM movie WHERE year < 1995;
-sqlite> .quit
-```
-
-Some of the queries change the data. To get the original databases back, run `create_databases.py` again.
-
-## Using a database from Python
-
-The sample `01-sqlite-with-sql` sends SQL statements itself, with the module `sqlite3` of Python:
-
-```text
-cd 01-sqlite-with-sql
+cd shopping-list-db
 python main.py
 ```
 
-The program creates its database (`actors.db`) on the first run, shows the rows of the table `actor`,
-and adds one row. Run it several times. The functions that talk to the database are in `sqlite_service.py`.
+Then open <http://localhost:8000>. The first start makes the database `shopping.db` in the folder of the application,
+from the scripts `database/create-tables.sql` and `database/insert-data.sql`. Add an item, stop the application and
+start it again: the item is still there. To start again with the first data, stop the application and delete
+`shopping.db`.
+
+```mermaid
+erDiagram
+    category ||--o{ item : "category_id"
+    category {
+        integer category_id PK
+        text name
+    }
+    item {
+        integer item_id PK
+        text name
+        integer price
+        integer category_id FK
+    }
+```
+
+| File | Purpose |
+|---|---|
+| `main.py` | the pages: the same as in step 09 of module 03, but every function sends SQL instead of changing a list |
+| `database.py` | the connection to `shopping.db`: `create_database()`, `query()` for a `SELECT`, `change()` for the rest |
+| `database/create-tables.sql` | the tables `category` and `item` |
+| `database/insert-data.sql` | the first rows |
+| `database/queries.sql` | the queries of the lecture |
+| `templates/`, `static/` | the pages, as in module 03; every item also shows its category |
+
+## SQL by hand: the console
+
+The queries of the lecture are typed in the console of SQLite that Python has built in. In the folder
+`shopping-list-db`, after the first start of the application:
+
+```text
+python -m sqlite3 shopping.db
+sqlite> SELECT name, price FROM item WHERE price >= 1000;
+('notebook', 1250)
+('backpack', 4500)
+('lamp', 2300)
+sqlite> .quit
+```
 
 In module 06 the actors application of module 04 keeps its data in a database in the same way.

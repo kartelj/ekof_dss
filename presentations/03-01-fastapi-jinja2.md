@@ -1089,7 +1089,7 @@ Sample: `shopping-list/09-add-post/main.py`
 
 Note:
 items is written in main.py outside of all the functions: a global variable. add_item only calls a method of the list (append), so it needs no global; clear_items assigns to the name, as in module 02.
-In module 06 the data of an application is kept in a database instead.
+In module 05 the shopping list keeps its items in a database instead, and they survive a restart.
 Demonstration: open the page in two different browsers - both show and change the same list.
 With reload=True every saved change of a .py file restarts the program, and the list has its three items again.
 Without global in clear_items, Python would make a new local variable items, and the list of the module would stay as it was - no error, but nothing is cleared.
@@ -1273,7 +1273,7 @@ def stats(request: Request):
 - **Jinja2**: `{{ value }}`, `{% for %}`, `{% if %}`; a layout and components keep every piece of HTML in one place.
 - Values come from the user only **in a request** - in the query, in the path, or in the body of a form - and arrive as typed parameters of the function.
 - `GET` asks, `POST` changes - and then redirects to a `GET`.
-- The server does not remember by itself: the state lives in variables of the program - and in module 06 in a database.
+- The server does not remember by itself: the state lives in variables of the program - and in module 05 in a database.
 
 Note:
 Things to try, with step 09 running:

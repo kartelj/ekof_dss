@@ -1,0 +1,10 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ item.name }}{% endblock %}
+
+{% block content %}
+<h1>{{ item.name | upper }}</h1>
+<p>Category: {{ item.category }}</p>
+<p>Price: {{ item.price }} RSD, with VAT {{ price_with_vat }} RSD.</p>
+<p><a href="/">Back to the list</a></p>
+{% endblock %}

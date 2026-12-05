@@ -38,7 +38,7 @@ After the course, students are able to
 | 02 | Python: from the basics to data classes | 1 | [02-python-intro](teaching-samples/02-python-intro/) | [02-python-intro.zip](https://kartelj.github.io/ekof_dss/downloads/02-python-intro.zip) |
 | 03 | Web applications with FastAPI and Jinja2 | 1 | [03-python-fastapi](teaching-samples/03-python-fastapi/) | [03-python-fastapi.zip](https://kartelj.github.io/ekof_dss/downloads/03-python-fastapi.zip) |
 | 04 | One application, built step by step | - | [04-python-fastapi-actors](teaching-samples/04-python-fastapi-actors/) | [04-python-fastapi-actors.zip](https://kartelj.github.io/ekof_dss/downloads/04-python-fastapi-actors.zip) |
-| 05 | Databases: the relational model, SQL, SQLite | 3 | [05-python-db-sqlite](teaching-samples/05-python-db-sqlite/) | [05-python-db-sqlite.zip](https://kartelj.github.io/ekof_dss/downloads/05-python-db-sqlite.zip) |
+| 05 | Databases and SQL, with SQLite | 1 | [05-python-db-sqlite](teaching-samples/05-python-db-sqlite/) | [05-python-db-sqlite.zip](https://kartelj.github.io/ekof_dss/downloads/05-python-db-sqlite.zip) |
 | 06 | The complete system: web application + database | - | [06-python-fastapi-sqlite](teaching-samples/06-python-fastapi-sqlite/) | [06-python-fastapi-sqlite.zip](https://kartelj.github.io/ekof_dss/downloads/06-python-fastapi-sqlite.zip) |
 
 **Download** the archive of a module when the module starts: unzipped, it is one folder with everything that the
@@ -92,21 +92,18 @@ of their own - is described in the steps themselves.
 
 ### 05 - Databases
 
-Why applications keep their data in a database, how the data is organized into tables, the language SQL,
-and the database system SQLite - a whole database in one file on our computer, used from Python.
+What a web application needs to keep its data in a database: tables and keys, the SQL that reads and changes
+the data, and SQLite - a whole database in one file, used from Python.
 
-- Lectures:
-  [Introduction to databases and the relational model](presentations/05-01-relational-model.md) ·
-  [Introduction to SQL](presentations/05-02-sql.md) ·
-  [SQLite and Python](presentations/05-03-sqlite.md)
-- Samples: [05-python-db-sqlite](teaching-samples/05-python-db-sqlite/) - the SQL scripts of the lectures, and
-  Python programs that use a database; download: [05-python-db-sqlite.zip](https://kartelj.github.io/ekof_dss/downloads/05-python-db-sqlite.zip)
+- Lecture: [Introduction to databases and SQL](presentations/05-01-databases-sql.md)
+- Samples: [05-python-db-sqlite](teaching-samples/05-python-db-sqlite/) - the shopping list of module 03, with
+  its items in a database, and the queries of the lecture; download: [05-python-db-sqlite.zip](https://kartelj.github.io/ekof_dss/downloads/05-python-db-sqlite.zip)
 
 ### 06 - The complete system
 
 Everything together: the actors application of module 04 keeps its data in a SQLite database. The browser talks
 to the web application, and only the services of the application talk to the database.
-The end of the lecture [SQLite and Python](presentations/05-03-sqlite.md) explains it.
+It works as the shopping list of the lecture [Introduction to databases and SQL](presentations/05-01-databases-sql.md).
 
 - Samples: [06-python-fastapi-sqlite](teaching-samples/06-python-fastapi-sqlite/) - the actors application with a
   database, in two steps; download: [06-python-fastapi-sqlite.zip](https://kartelj.github.io/ekof_dss/downloads/06-python-fastapi-sqlite.zip)

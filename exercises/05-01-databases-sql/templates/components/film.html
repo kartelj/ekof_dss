@@ -1,0 +1,4 @@
+{# one film in a list: its title is a link to its page #}
+{% macro FilmItem(film) %}
+<li><a href="/films/{{ film.film_id }}">{{ film.title }}</a> ({{ film.year }})</li>
+{% endmacro %}

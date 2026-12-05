@@ -10,19 +10,17 @@ addresses that need no parameters and expects an answer without an error.
 The archives of the folder downloads must hold the current files of the samples
 (tools/make_zips.py makes them). The solutions of the assignments (the folder
 exercises) are checked as well:
-the programs run with the answers a user would type, the SQL scripts run on a
-course database, and the applications are requested like the samples.
+the programs run with the answers a user would type, and the applications are
+requested like the samples.
 
 Run it after changing the samples, or after upgrading the packages in requirements.txt.
 """
 
 import os
 import shutil
-import sqlite3
 import subprocess
 import sys
 import tempfile
-from contextlib import closing
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -72,7 +70,6 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as temporary:
         samples = Path(temporary) / "teaching-samples"
         shutil.copytree(ROOT / "teaching-samples", samples, ignore=shutil.ignore_patterns("__pycache__", "*.db"))
-        # next to teaching-samples, as in the repository: some solutions use the databases of module 05
         exercises = Path(temporary) / "exercises"
         shutil.copytree(ROOT / "exercises", exercises, ignore=shutil.ignore_patterns("__pycache__", "*.db"))
 
@@ -103,15 +100,6 @@ def main() -> int:
             ok, details = run(intro, [script], typed=typed)
             results.append((f"02-python-intro/{script}", "ok" if ok else "FAILED", "" if ok else details))
 
-        # --- programs that are not web applications
-        for script in [
-            "05-python-db-sqlite/database/create_databases.py",
-            "05-python-db-sqlite/01-sqlite-with-sql/main.py",
-        ]:
-            path = samples / script
-            ok, details = run(path.parent, [path.name])
-            results.append((script, "ok" if ok else "FAILED", "" if ok else details))
-
         # --- web applications: every folder with a main.py that creates a FastAPI application
         applications = sorted(
             p.parent for p in samples.rglob("main.py") if "FastAPI(" in p.read_text(encoding="utf-8")
@@ -121,32 +109,12 @@ def main() -> int:
             record(folder, ok, details)
 
         # --- the solutions of the assignments: programs, with the answers they ask for
-        # (the film catalogue works next to the database VanityFair02, as its README says)
-        vanity_fair_02_folder = samples / "05-python-db-sqlite/database/VanityFair02"
-        shutil.copy(exercises / "05-03-sqlite/film_catalogue.py", vanity_fair_02_folder)
         for script, path, typed in [
             ("02-01-python-intro/exam_results.py", exercises / "02-01-python-intro/exam_results.py",
              "Ana\n93\nMarko\nabc\n47\nIvana\n78\n\n"),
-            ("05-03-sqlite/film_catalogue.py", vanity_fair_02_folder / "film_catalogue.py", "l\nq\n"),
         ]:
             ok, details = run(path.parent, [path.name], typed=typed)
             results.append((f"exercises/{script}", "ok" if ok else "FAILED", "" if ok else details))
-
-        # --- SQL scripts: on a new database, or on a course database built above
-        vanity_fair_02 = samples / "05-python-db-sqlite/database/VanityFair02/VanityFair02.db"
-        for scripts, database in [
-            (["05-01-relational-model/create-tables.sql", "05-01-relational-model/insert-data.sql"], ":memory:"),
-            (["05-02-sql/screening.sql", "05-02-sql/queries.sql"], vanity_fair_02),
-        ]:
-            # closing() closes the connection at the end: on Windows an open database file cannot be deleted
-            try:
-                with closing(sqlite3.connect(database)) as connection:
-                    for script in scripts:
-                        connection.executescript((exercises / script).read_text(encoding="utf-8"))
-                ok, details = True, ""
-            except sqlite3.Error as error:
-                ok, details = False, f"{script}: {error}"
-            results.append((f"exercises/{Path(scripts[0]).parent} (SQL)", "ok" if ok else "FAILED", details))
 
         # --- applications
         for main in sorted(exercises.rglob("main.py")):
