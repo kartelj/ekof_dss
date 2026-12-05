@@ -27,7 +27,7 @@ Demonstration: start step 09 of the shopping list (the next slides show how), ad
 
 - The same data: a list of dictionaries with a `"name"` and a `"price"`, and the total from the same loop.
 - The page shows the list, checks a budget, has a page for every item, and a form for a new item.
-- **Ten small steps**. Every step is a complete application in its own folder: the previous step, plus **one** new idea.
+- **Nine small steps**. Every step is a complete application in its own folder: the previous step, plus **one** new idea.
 - The steps: the folder `shopping-list` of `03-python-fastapi.zip`, from the page of the course.
 
 </div><div>
@@ -42,7 +42,7 @@ The archive also has a larger application in its main folder: one page for every
 
 ---
 
-## Ten steps
+## Nine steps
 
 | Step | What the application can do now | What is new |
 |---|---|---|
@@ -55,10 +55,9 @@ The archive also has a larger application in its main folder: one page for every
 | `07-budget-get` | check a budget that the user types | a `GET` form: values in the address |
 | `08-item-path` | show a page for every item | values in the path; `404` |
 | `09-add-post` | add an item, clear the list | a `POST` form; Post/Redirect/Get |
-| `10-modules` | the same, in several files | pages with `APIRouter`; a service |
 
 Note:
-Steps 02 to 06 are about templates: what the page shows. Steps 07 to 09 are about the values that the user sends. Step 10 prepares the actors application of module 04, which has the same structure.
+Steps 02 to 06 are about templates: what the page shows. Steps 07 to 09 are about the values that the user sends.
 To see what a step has changed, compare its folder with the previous one (in VS Code: select both files, right click, Compare Selected).
 
 ---
@@ -1090,7 +1089,7 @@ Sample: `shopping-list/09-add-post/main.py`
 
 Note:
 items is written in main.py outside of all the functions: a global variable. add_item only calls a method of the list (append), so it needs no global; clear_items assigns to the name, as in module 02.
-Later the list moves into a service (step 10), and in module 06 into a database.
+In module 06 the data of an application is kept in a database instead.
 Demonstration: open the page in two different browsers - both show and change the same list.
 With reload=True every saved change of a .py file restarts the program, and the list has its three items again.
 Without global in clear_items, Python would make a new local variable items, and the list of the module would stay as it was - no error, but nothing is cleared.
@@ -1191,166 +1190,6 @@ A frequent mistake: the function changes the number without global. Python then 
 
 ---
 
-## Step 10: the application in modules
-
-> `main.py` of step 09 holds everything: the data, the calculations and five routes. A larger application is split into **modules** - files with one job each.
-
-```text
-10-modules/
-    main.py                     creates the application and adds the pages to it
-    templating.py               the template engine, shared by all the pages
-    pages/
-        shopping_list.py        the page /, and the functions of its two buttons
-        item_detail.py          the page of one item: /items/0, /items/1 ...
-        about.py                the page /about
-    services/
-        item_service.py         the list of the items, and the functions that work with it
-    templates/                  the same templates as in step 09
-    static/                     the same style sheet
-```
-
-- The application does exactly what step 09 does. Only the Python code is arranged differently.
-- The actors application of module 04 has the same folders.
-
-Sample: `shopping-list/10-modules`
-
-Note:
-pages and services are packages: folders of modules, each with a file __init__.py (module 02: Modules).
-In module 04 the pages are split into modules in step 10, and the first service appears in step 08.
-
----
-
-## One module per page: APIRouter
-
-> A page is now a module of its own. Its routes are collected by a *router*, and `main.py` adds the routers to the application.
-
-<div class="columns"><div>
-
-```python
-# pages/about.py
-from fastapi import APIRouter, Request
-
-from templating import templates
-
-router = APIRouter()
-
-
-@router.get("/about")
-def show(request: Request):
-    return templates.TemplateResponse(
-        request, "about.html"
-    )
-```
-
-</div><div>
-
-```python
-# main.py
-from pages import about, item_detail, shopping_list
-from templating import BASE_DIR
-
-app = FastAPI(title="Shopping list")
-# here the line app.mount(...) of step 05
-
-app.include_router(shopping_list.router)
-app.include_router(item_detail.router)
-app.include_router(about.router)
-```
-
-</div></div>
-
-- In a module of a page the routes are written `@router.get(...)`, `@router.post(...)`: an `APIRouter` collects them. `app.include_router(...)` adds them to the application.
-- `templates` comes from the module `templating.py`, so that every page uses the same template engine.
-
-Note:
-The return of about.py is broken into three lines on the slide. main.py also imports uvicorn, FastAPI and StaticFiles at its beginning, and ends with the two lines that start the server, as before.
-A new page: a module in pages, a template in templates, two lines in main.py (the import and include_router), and a link in menu.html.
-
----
-
-## A service: the module that keeps the list
-
-> The list, and the functions that work with it, move into one module. The pages only call its functions.
-
-<div class="columns"><div>
-
-```python
-# services/item_service.py
-_items = [
-    {"name": "notebook", "price": 1250},
-    {"name": "pen", "price": 120},
-    {"name": "backpack", "price": 4500},
-]
-
-
-def get_items() -> list[dict]:
-    """Returns all the items."""
-    return _items
-
-
-def add_item(name: str, price: int) -> None:
-    """Appends a new item to the list."""
-    _items.append({"name": name, "price": price})
-```
-
-</div><div>
-
-- A **service** is a module with the functions that do one job for the pages.
-- This one has five: `get_items`, `get_item`, `add_item`, `clear_items`, `total_price`.
-- `_items`: the underscore says that only this module uses the variable. A page does not know where the items are kept.
-
-</div></div>
-
-Sample: `shopping-list/10-modules/services/item_service.py` - the list, and two of its five functions
-
-Note:
-get_item(number) returns the item, or None when there is no such item (module 02: a function that looks for something returns it, or None). clear_items needs global, as in step 09. total_price is the loop of step 03.
-In module 06 the items of a service come from a database: the functions of the service are written anew, and the pages stay as they are.
-
----
-
-## A page calls the service
-
-> The page of an item asks the service for the item: `get_item` returns it, or `None` if there is no such item.
-
-```python
-# pages/item_detail.py
-from fastapi import APIRouter, HTTPException, Request
-
-from services import item_service
-from templating import templates
-
-router = APIRouter()
-
-
-@router.get("/items/{number}")
-def show(request: Request, number: int):
-    item = item_service.get_item(number)
-    if item is None:
-        raise HTTPException(status_code=404, detail="Item not found")
-    price_with_vat = round(item["price"] * 1.2, 2)
-    return templates.TemplateResponse(
-        request, "item_detail.html", {"item": item, "price_with_vat": price_with_vat}
-    )
-```
-
-Note:
-The sample: shopping-list/10-modules/pages/item_detail.py. The page decides only what it shows; where the items are kept is the business of the service.
-
----
-
-## One service for all the pages
-
-> A module is loaded only once, so `_items` exists only once: every page works with the **same list**.
-
-![Two pages call the functions of the one module services/item_service.py: get_items, add_item and get_item. The module has one variable _items; milk, added by the button Add, is there for every page.](images/fastapi-one-service.svg)
-
-Note:
-An item added on one page is there on every other.
-If every page kept its own list, an item added on the page / would not exist on the page /items/3 - and every page would have to know how the items are kept.
-
----
-
 ## When something goes wrong
 
 > Mistakes are normal while an application is written. The status of the answer says where to look.
@@ -1380,12 +1219,12 @@ A wrong name of a template also ends as 500: the terminal says TemplateNotFound.
 ---
 
 <!-- .slide: class="exercise" -->
-## Exercise 6: a new page in a copy of step 10
+## Exercise 6: a new page in a copy of step 09
 
-1. `pages/stats.py`: the route `GET /stats`. It sends the template the number of the items and their total, from the functions of `item_service`.
+1. In `main.py`: the route `GET /stats`. It sends the template the number of the items and their total (the function `total_price`).
 2. `templates/stats.html` extends `layout.html`: *Items: 3, total: 5870 RSD.*
-3. Add the page to the application: the import and `include_router` in `main.py`, and a link *Statistics* in `menu.html`.
-4. A mistake on purpose: `"stat.html"` in `stats.py`. Read the browser and the terminal, then correct it.
+3. A link *Statistics* in `menu.html`.
+4. A mistake on purpose: `"stat.html"` in `main.py`. Read the browser and the terminal, then correct it.
 
 Expected: *Statistics* in the menu; after adding an item, the numbers change; the mistake gives `Internal Server Error`, and the terminal ends with `jinja2.exceptions.TemplateNotFound: 'stat.html' not found in search path: ...` *About 15 minutes.*
 
@@ -1394,22 +1233,17 @@ Expected: *Statistics* in the menu; after adding an item, the numbers change; th
 <div class="columns"><div>
 
 ```python
-# pages/stats.py
-from fastapi import APIRouter, Request
-
-from services import item_service
-from templating import templates
-
-router = APIRouter()
-
-
-@router.get("/stats")
-def show(request: Request):
-    count = len(item_service.get_items())
-    total = item_service.total_price()
+@app.get("/stats")
+def stats(request: Request):
+    count = len(items)
+    total = total_price(items)
     return templates.TemplateResponse(
         request, "stats.html", {"count": count, "total": total}
     )
+```
+
+```html
+<a href="/stats">Statistics</a>
 ```
 
 </div><div>
@@ -1425,18 +1259,9 @@ def show(request: Request):
 {% endblock %}
 ```
 
-```python
-# main.py
-from pages import about, item_detail, shopping_list, stats
-...
-app.include_router(stats.router)
-```
-
-```html
-<a href="/stats">Statistics</a>
-```
-
 </div></div>
+
+- A new page is always the same three things: a route with its function, a template, and a link in the menu.
 
 </details>
 
@@ -1448,7 +1273,7 @@ app.include_router(stats.router)
 - **Jinja2**: `{{ value }}`, `{% for %}`, `{% if %}`; a layout and components keep every piece of HTML in one place.
 - Values come from the user only **in a request** - in the query, in the path, or in the body of a form - and arrive as typed parameters of the function.
 - `GET` asks, `POST` changes - and then redirects to a `GET`.
-- The server does not remember by itself: the state lives in variables of the program - in a service, and in module 06 in a database.
+- The server does not remember by itself: the state lives in variables of the program - and in module 06 in a database.
 
 Note:
 Things to try, with step 09 running:
@@ -1471,14 +1296,14 @@ Things to try, with step 09 running:
 | `03-actors-model` | an object of a data class instead of a dictionary | (module 02) |
 | `05-actors-list` | a list, and a loop in the template | step 03 |
 | `06-actors-click` | a value in the address: `/?selected=3` | step 07 |
-| `08-actors-service-data` | a service | step 10 |
-| `10-actors-navigation` | pages with `APIRouter`, a value in the path | steps 08, 10 |
+| `10-actors-navigation` | a value in the path: `/actordetail/3` | step 08 |
 | `11-actors-service-add` | two buttons in one form | step 09 |
 
 - `actor.first_name` - a field of an object of the data class `Actor` - is read with the same dot as `item.name`.
 
 Note:
 Data classes are the end of the lecture on Python (16_data_classes.py of 02-python-intro).
+Module 04 also splits its code into several files: in step 08 the actors and their functions move into a module of their own (a service), and in step 10 every page gets a module of its own. The main.py of each step describes what it changes.
 More samples: the main folder of 03-python-fastapi holds a larger application (python main.py there, then localhost:8000). It has a small page for every topic of module 02 - variables, decisions, loops, functions, lists, data classes - with forms, and its own pages for the errors 422 and 500.
 
 ---

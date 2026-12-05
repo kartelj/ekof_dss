@@ -1,7 +1,7 @@
 # The shopping list, step by step
 
 The application of the lecture [Introduction to FastAPI and Jinja2](../../../presentations/03-01-fastapi-jinja2.md):
-the shopping list of module 02 (`11_shopping_list.py`), now as a web page - built in ten small steps.
+the shopping list of module 02 (`11_shopping_list.py`), now as a web page - built in nine small steps.
 Every folder is a complete application: it contains everything from the previous step, plus one new idea.
 
 ```text
@@ -23,7 +23,6 @@ stop it with Ctrl+C before you start the next one.
 | `07-budget-get` | check a budget that the user types | a `GET` form: `/?budget=6000` |
 | `08-item-path` | show a page for every item | a value in the path: `/items/2`; `404` |
 | `09-add-post` | add an item, clear the list | a `POST` form, two buttons, Post/Redirect/Get, `global` |
-| `10-modules` | the same as step 09 | the code in modules: pages with `APIRouter`, a service |
 
 To see what a step has changed, compare its folder with the previous one, for example with
 `diff -r 08-item-path 09-add-post` (or with the folder comparison of your editor).

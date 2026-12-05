@@ -77,7 +77,7 @@ HTML templates with Jinja2, forms, and the state of an application. The lecture 
 step: the shopping list of module 02, now as a web page.
 
 - Lecture: [Introduction to FastAPI and Jinja2](presentations/03-01-fastapi-jinja2.md)
-- Samples: [03-python-fastapi](teaching-samples/03-python-fastapi/) - the shopping list of the lecture, in ten
+- Samples: [03-python-fastapi](teaching-samples/03-python-fastapi/) - the shopping list of the lecture, in nine
   steps (the folder `shopping-list`), and one larger application with a small page for every topic of module 02;
   download: [03-python-fastapi.zip](https://kartelj.github.io/ekof_dss/downloads/03-python-fastapi.zip)
 
@@ -85,7 +85,8 @@ step: the shopping list of module 02, now as a web page.
 
 *Vanity Fair*, a list of actors, built in 13 small steps: from an empty application to pages with navigation,
 components, services, adding, deleting and searching. Every step is a complete application.
-The lecture of module 03 explains the ideas that the steps use.
+The lecture of module 03 explains the ideas that the steps use; what is new - a service, and pages in modules
+of their own - is described in the steps themselves.
 
 - Samples: [04-python-fastapi-actors](teaching-samples/04-python-fastapi-actors/); download: [04-python-fastapi-actors.zip](https://kartelj.github.io/ekof_dss/downloads/04-python-fastapi-actors.zip)
 

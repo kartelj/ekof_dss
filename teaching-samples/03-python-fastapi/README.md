@@ -3,7 +3,7 @@
 Two kinds of samples:
 
 - **The shopping list, step by step** - the folder [shopping-list](shopping-list/): the application of the
-  lecture, built in ten steps. Every step is a complete application, and the lecture shows them in order.
+  lecture, built in nine steps. Every step is a complete application, and the lecture shows them in order.
 - **Python, shown through the pages of a web application** - the main folder: one larger application with
   many small pages, one for every topic of module 02.
 
