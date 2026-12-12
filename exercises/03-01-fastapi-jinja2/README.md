@@ -1,46 +1,32 @@
-# Assignment: a small film site
+# The exercises of the lecture on FastAPI and Jinja2
 
-The solution of the assignment of the lecture
-[Introduction to FastAPI and Jinja2](../../presentations/03-01-fastapi-jinja2.md).
+The solutions of the six exercises of the lecture
+[Introduction to FastAPI and Jinja2](../../presentations/03-01-fastapi-jinja2.md). In all of them you build one
+application of your own, `my-site`: a small site about films. Every exercise adds something to it, so every folder
+here is the whole application after that exercise.
 
-The task in brief: a new application with
+| Folder | What the application can do now | It practises |
+|---|---|---|
+| `exercise-1` | a home page with your favourite film, and the page *About* | steps 01 and 02: a route, a template, values |
+| `exercise-2` | a list of films; the films before 2000 are marked as classics | steps 03 and 04: `for` and `if` |
+| `exercise-3` | the same frame for both pages: a menu, a footer and a blue style | step 05: a layout, `static` |
+| `exercise-4` | the page `/converter`: from euros to dinars | step 06: a `GET` form, `to_number` |
+| `exercise-5` | a page for every film, and a page for errors | step 07: a value in the address |
+| `exercise-6` | a form for a new film | step 08: a `POST` form |
 
-- a **layout** (the name of the site, a menu Home - Films - Add a film, a footer, the style sheet
-  `static/css/site.css`) that every page extends;
-- the page `/` with the number of films (`| length`);
-- the page `/films`: the list of films, every film shown by the **component** `FilmItem` as a link to its page;
-- the page `/films/{film_id}`: the details of one film - the number is its position in the list, from 0 -
-  and `404 Not Found` for a number that does not exist;
-- the page `/films/add`: a **POST** form (title, year, director). The film is added to a global list, and the
-  browser is sent to `/films` (**Post/Redirect/Get**).
+The task, a picture of the result, and the button *Solution* are on the slides. If an exercise did not work for you,
+copy the folder of its solution, and go on with the next one.
 
-## Running it
+## Running a solution
 
 In the folder of the solution, with the packages of the course installed (the first lecture):
 
 ```text
+cd exercise-6
 python main.py
 ```
 
 Then open <http://localhost:8000>.
 
-## How to check it
-
-- Add the film *Heat*, 1995, Michael Mann: it appears at the end of the list, and its page is `/films/3`.
-- Refresh the list (F5) after adding: the film is not added a second time.
-- `/films/99` answers `{"detail":"Film not found"}` (404).
-- The year `abc` is refused with the status 422.
-- Restart the program: the list has the three films of the beginning again.
-
-## Files
-
-```text
-main.py                          the application: the films and all the routes
-templates/layout.html            the frame of every page
-templates/components/film.html   the component FilmItem
-templates/index.html             /
-templates/films.html             /films
-templates/film_detail.html       /films/{film_id}
-templates/add_film.html          /films/add
-static/css/site.css              the style sheet
-```
+The larger assignment, a film site with a database, comes at the end of the lecture on databases:
+[05-01-databases-sql](../05-01-databases-sql/).

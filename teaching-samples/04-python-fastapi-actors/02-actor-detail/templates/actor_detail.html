@@ -1,0 +1,10 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ actor.name }}{% endblock %}
+
+{% block content %}
+<h1>{{ actor.name }}</h1>
+<p>Country: {{ actor.country }}</p>
+<p>Born: {{ actor.born }}</p>
+<p><a href="/">Back to the list</a></p>
+{% endblock %}

@@ -6,48 +6,773 @@ Developing Software Solutions
 
 ## Where does the data live?
 
-> In lecture 03 the shopping list lived in a variable. The program restarted, and every new item was gone.
+> In lecture 03 the shopping list is a variable. When the program restarts, every new item is gone.
 
-- A program keeps its variables in memory only while it runs. Data that has to last is written into a **database**.
-- A **DBMS** (database management system) keeps the database, and answers the requests of programs: *read these rows*, *add this row* ...
-- The requests are written in **SQL**, the language of databases.
-- We use **SQLite**: a whole database is one file, and Python has SQLite built in. Nothing to install.
+- A program keeps its variables in memory, and only while it runs. Data that has to last is written into a **database**.
+- A program talks to a database in **SQL**, the language of databases: *give me these rows*, *add this row* ...
+- We use **SQLite**: a whole database is one file, and Python has SQLite built in. There is nothing to install.
 
 Note:
-Other well-known DBMSs - PostgreSQL, MySQL, SQL Server, Oracle - run as a server, to which many programs connect over the network. The SQL of this lecture works in all of them, with small differences.
+Other well-known databases - PostgreSQL, MySQL, SQL Server, Oracle - are servers, to which many programs connect over the network. The SQL of this lecture works in all of them, with small differences.
 This lecture shows only what a web application with a database needs: the project of the course.
 
 ---
 
-## The shopping list, with a database
+## What we will build: the shopping list, with a database
 
-> The shopping list of lecture 03 once more. Its items are now kept in a file: `shopping.db`.
+> The shopping list of lecture 03 once more. Now its items are in a database: the file `shopping.db`.
 
 <div class="columns"><div>
 
-- `python main.py`, in the folder `shopping-list-db`.
-- The first start makes the file `shopping.db`.
-- Every item now has a **category**.
-- Add an item, and restart the program: the item is still there.
+- **Step 01**: the table `item`. We make the database, try SQL by hand, and then the application uses it.
+- **Step 02**: a second table, `category`. Every item belongs to a category.
+- All the code is on the slides, as in lecture 03: above it stands the name of the file, and what to do.
+- The application after both steps is also in `05-python-db-sqlite.zip`, from the page of the course.
 
 </div><div>
 
-![The shopping list in the browser: eight items, each with its category in parentheses, the total 9860 RSD, and the budget form](images/db-shopping-list.png)
+![The shopping list in the browser: six items, each with its category in parentheses, the total 8410 RSD, the budget, and the form for a new item with a drop-down list of the categories](images/db-categories.png)
 
 </div></div>
 
-Sample: `05-python-db-sqlite/shopping-list-db`
+Note:
+The pages are those of lecture 03: the list, the budget, a page for every item, adding, clearing.
+
+---
+
+## The beginning: a copy of the shopping list
+
+> We continue with the application of lecture 03, in a copy of its folder.
+
+1. Copy the folder `shopping-list` of lecture 03, and call the copy `shopping-list-db`. Open it in the terminal: `cd shopping-list-db`. (You do not have it? Take the folder `shopping-list/08-add-post` of `03-python-fastapi.zip`.)
+2. It gets three new files:
+
+```text
+shopping-list-db/
+    tables.sql             new: the tables and the first rows, in SQL
+    create_database.py     new: makes the database
+    database.py            new: main.py uses it to read and to change the database
+    shopping.db            the database - create_database.py will make it
+    main.py                changed: it uses the database instead of the list
+    templates/             nearly the same
+    static/                the same
+```
 
 Note:
-The samples are the archive 05-python-db-sqlite.zip of the course page. The command cd is given in the folder 05-python-db-sqlite.
-The pages are those of step 09 of lecture 03: the list, the budget, a page for every item, adding, clearing.
-To restart: stop the program with Ctrl+C, and start it again with python main.py.
+If another application is still running in a terminal, stop it with Ctrl+C: only one can use the port 8000.
 
 ---
 
 ## A database holds tables
 
-> What is in the file? Two **tables**. A table is like a list of dictionaries in which every dictionary has the same keys.
+> A table is like our list of dictionaries, in which every dictionary has the same keys.
+
+<div class="columns"><div>
+
+The table `item`:
+
+| item_id | name | price |
+|---|---|---|
+| 1 | notebook | 1250 |
+| 2 | pen | 120 |
+| 3 | backpack | 4500 |
+| 4 | milk | 150 |
+| 5 | bread | 90 |
+| 6 | lamp | 2300 |
+
+</div><div>
+
+- A **row** is one item. A **column** is one kind of value, like a key of the dictionary.
+- Every column has a **type**: `INTEGER` is a whole number, `TEXT` is a text.
+- `item_id` is the **primary key**: the number of the row. No two rows have the same one. The database gives it to every new row: 1, 2, 3 ...
+
+</div></div>
+
+Note:
+In lecture 03 the number of an item was its position in the list, and it would change when an item is removed. A primary key never changes: milk has the key 4 as long as it exists.
+
+---
+
+## Step 01: the table `item`, in SQL
+
+> First we make the table, and put the first rows into it. The SQL is in a file of its own.
+
+**`tables.sql`** - the whole file
+
+```sql
+DROP TABLE IF EXISTS item;
+
+CREATE TABLE item (
+    item_id  INTEGER PRIMARY KEY,
+    name     TEXT,
+    price    INTEGER
+);
+
+INSERT INTO item (name, price) VALUES ('notebook', 1250);
+INSERT INTO item (name, price) VALUES ('pen', 120);
+INSERT INTO item (name, price) VALUES ('backpack', 4500);
+INSERT INTO item (name, price) VALUES ('milk', 150);
+INSERT INTO item (name, price) VALUES ('bread', 90);
+INSERT INTO item (name, price) VALUES ('lamp', 2300);
+```
+
+- `CREATE TABLE`: the name of the table, and then its columns with their types.
+- `INSERT INTO`: one new row. A text is in **single quotes**, a number is without them.
+- `DROP TABLE IF EXISTS` removes the old table: the file can be executed again.
+
+Note:
+INSERT INTO names the columns, and then gives their values in the same order. It does not mention item_id: the database gives the numbers 1, 2, 3 ...
+Every statement ends with a semicolon. Capital letters for the words of SQL are a custom, not a rule.
+A quote inside a text is written twice: 'Miller''s Crossing'.
+Other types: REAL for a decimal number. There is no type for dates in SQLite: a date is a TEXT in the form '2026-12-05', and such texts sort in the order of time.
+
+---
+
+## Making the database
+
+> A small program executes `tables.sql`. We copy it once, and from then on only run it.
+
+**`create_database.py`** - the whole file
+
+```python
+import sqlite3
+from pathlib import Path
+
+FOLDER = Path(__file__).parent  # the folder of this file
+
+sql = (FOLDER / "tables.sql").read_text(encoding="utf-8")
+connection = sqlite3.connect(FOLDER / "shopping.db")
+connection.executescript(sql)
+connection.close()
+print("The database is ready.")
+```
+
+In the terminal:
+
+```bash
+python create_database.py
+```
+
+- It makes the file `shopping.db`, next to `main.py`: the database.
+- Run it again after every change of `tables.sql`, or when you want the first data back.
+
+Note:
+read_text reads the whole file tables.sql into one text. executescript executes all the statements of that text.
+All the changes that were made in the meantime are lost when it is run again: the tables are removed, and made anew.
+
+---
+
+## The console: SQL by hand
+
+> Before the application uses the database, we try SQL by hand - in the console of SQLite, which Python has built in.
+
+```bash
+python -m sqlite3 shopping.db
+```
+
+```text
+sqlite> SELECT * FROM item;
+(1, 'notebook', 1250)
+(2, 'pen', 120)
+(3, 'backpack', 4500)
+(4, 'milk', 150)
+(5, 'bread', 90)
+(6, 'lamp', 2300)
+sqlite> .quit
+```
+
+- After `sqlite>` we type a statement, with `;` at the end. Every row of the answer is printed in parentheses.
+- `SELECT * FROM item;` means: all the columns (`*`) of all the rows of the table `item`.
+- `.quit` ends the console.
+
+Note:
+The console is started in the folder shopping-list-db. "no such table: item" means: the folder is wrong, or create_database.py was not run.
+Without the semicolon the console waits for the rest of the statement (the prompt ...). Type ; and press Enter.
+On macOS the command is python3 -m sqlite3 shopping.db.
+A graphical tool, for example the extension SQLite Viewer of VS Code, shows the tables as tables.
+
+---
+
+## SELECT and WHERE: reading
+
+> `SELECT` asks for rows. It changes nothing. Copy the statements into the console, one by one.
+
+<div class="columns"><div>
+
+```sql
+SELECT name, price FROM item WHERE price >= 1000;
+```
+
+```sql
+SELECT name, price FROM item WHERE name = 'milk';
+```
+
+```sql
+SELECT name FROM item WHERE price > 100 AND price < 1000;
+```
+
+</div><div>
+
+```text
+('notebook', 1250)
+('backpack', 4500)
+('lamp', 2300)
+
+('milk', 150)
+
+('pen',)
+('milk',)
+```
+
+</div></div>
+
+- After `SELECT` come the columns, after `FROM` the table. `WHERE` chooses the rows that fulfil a condition.
+- Conditions: `=`, `<>` (not equal), `<`, `>`, `<=`, `>=`. They are joined with `AND` and `OR`.
+
+Note:
+The three answers are on the right, separated by an empty line.
+A row with one value is printed with a comma: ('pen',).
+In SQL "equal" is one sign =, in Python two.
+A search for a part of a text: SELECT name FROM item WHERE name LIKE 'b%'; gives the names that begin with b, '%a%' the names that contain an a.
+
+---
+
+## ORDER BY, COUNT and SUM
+
+> The rows can be sorted, counted and summed.
+
+<div class="columns"><div>
+
+```sql
+SELECT name, price FROM item ORDER BY price;
+```
+
+```sql
+SELECT name, price FROM item ORDER BY price DESC;
+```
+
+```sql
+SELECT COUNT(*), SUM(price) FROM item;
+```
+
+</div><div>
+
+```text
+('bread', 90)
+('pen', 120)
+('milk', 150)        ... three more rows
+
+('backpack', 4500)
+('lamp', 2300)
+('notebook', 1250)   ... three more rows
+
+(6, 8410)
+```
+
+</div></div>
+
+- `ORDER BY price` sorts from the smallest price, `ORDER BY price DESC` from the largest.
+- `COUNT(*)` is the number of the rows, `SUM(price)` the sum of the prices: one row for the whole table.
+- With `WHERE` only the chosen rows are sorted, counted and summed. It stands before `ORDER BY`.
+
+Note:
+There are also AVG (the average), MIN and MAX.
+In lecture 03 the total is a loop in Python. Both ways are good; the application keeps its loop.
+
+---
+
+<!-- .slide: class="exercise" -->
+## Exercise 1: queries
+
+<div class="columns steps"><div>
+
+In the console (`python -m sqlite3 shopping.db`, in the folder `shopping-list-db`) write one `SELECT` for every question:
+
+1. The names and the prices of the items cheaper than 200 RSD.
+2. The names of all the items, in alphabetical order.
+3. The whole row of the item with the key 4 (`item_id`).
+4. How many items cost 1000 RSD or more?
+
+Start from the statements of the two previous slides, and change them.
+
+</div><div>
+
+The answers:
+
+```text
+1.  ('pen', 120)
+    ('milk', 150)
+    ('bread', 90)
+
+2.  ('backpack',)
+    ('bread',)
+    ('lamp',)
+    ('milk',)
+    ('notebook',)
+    ('pen',)
+
+3.  (4, 'milk', 150)
+
+4.  (3,)
+```
+
+</div></div>
+
+<details><summary>Solution</summary>
+
+```sql
+SELECT name, price FROM item WHERE price < 200;
+SELECT name FROM item ORDER BY name;
+SELECT * FROM item WHERE item_id = 4;
+SELECT COUNT(*) FROM item WHERE price >= 1000;
+```
+
+</details>
+
+Note:
+About 10 minutes.
+
+---
+
+## INSERT, UPDATE and DELETE: changing
+
+> Three statements change the table. After each of them, look at the table with `SELECT * FROM item;`
+
+```sql
+INSERT INTO item (name, price) VALUES ('tea', 300);
+```
+
+```sql
+UPDATE item SET price = 350 WHERE item_id = 7;
+```
+
+```sql
+DELETE FROM item WHERE item_id = 7;
+```
+
+- `INSERT` adds a row. The database gives it the next key: the tea gets 7.
+- `UPDATE` writes new values into the rows that `WHERE` chooses. `DELETE` removes those rows.
+- **Without `WHERE`, all the rows**: `DELETE FROM item;` empties the whole table.
+- There is no undo. But `python create_database.py` makes the first data again.
+
+Note:
+In the console a change is saved at once.
+SET can change several columns: UPDATE item SET name = 'green tea', price = 350 WHERE item_id = 7;
+
+---
+
+<!-- .slide: class="exercise" -->
+## Exercise 2: changes
+
+<div class="columns steps"><div>
+
+In the console, one statement for every step:
+
+1. Add an item: a ball of 1800 RSD.
+2. The ball is on sale: its price becomes 1500 RSD.
+3. Remove all the items cheaper than 100 RSD.
+4. Show the whole table. Compare it with the one on the right.
+
+Then leave the console with `.quit`, and bring the first data back:
+
+```bash
+python create_database.py
+```
+
+</div><div>
+
+The table after step 3:
+
+```text
+(1, 'notebook', 1250)
+(2, 'pen', 120)
+(3, 'backpack', 4500)
+(4, 'milk', 150)
+(6, 'lamp', 2300)
+(7, 'ball', 1500)
+```
+
+The bread, with the key 5, is gone. The other keys have not changed.
+
+</div></div>
+
+<details><summary>Solution</summary>
+
+```sql
+INSERT INTO item (name, price) VALUES ('ball', 1800);
+UPDATE item SET price = 1500 WHERE name = 'ball';
+DELETE FROM item WHERE price < 100;
+SELECT * FROM item;
+```
+
+</details>
+
+Note:
+About 10 minutes.
+The ball has the key 7 if the tea of the previous slide was deleted; otherwise 8.
+UPDATE ... WHERE item_id = 7 is the same here.
+
+---
+
+## The application talks to the database
+
+> The application sends the same SQL as the console - from Python.
+
+![The complete system: the browser shows the pages to a person and talks HTML over HTTP with the web application at localhost:8000 - its pages and the module database.py, one program started with python main.py. The web application sends SQL, with the module sqlite3, to the database: the SQLite file shopping.db.](images/complete-system.svg)
+
+- The browser talks only to the application, and only the application talks to the database.
+
+---
+
+<!-- .slide: class="listing" -->
+## `database.py`: two functions
+
+**`database.py`** - the whole file. `main.py` will use its functions: `query` for reading, `change` for changing
+
+```python
+import sqlite3
+from pathlib import Path
+
+DATABASE_FILE = Path(__file__).parent / "shopping.db"
+
+
+def query(sql, parameters=[]):
+    """For SELECT: returns the list of the rows."""
+    connection = sqlite3.connect(DATABASE_FILE)
+    connection.row_factory = sqlite3.Row  # a row is used like a dictionary: row["name"]
+    rows = connection.execute(sql, parameters).fetchall()
+    connection.close()
+    return rows
+
+
+def change(sql, parameters=[]):
+    """For INSERT, UPDATE and DELETE: makes the change, and saves it."""
+    connection = sqlite3.connect(DATABASE_FILE)
+    connection.execute(sql, parameters)
+    connection.commit()
+    connection.close()
+```
+
+- `connect` opens the file, `execute` sends the SQL, `close` closes the file.
+- `fetchall()` takes all the rows of the answer. `commit()` saves the change.
+
+Note:
+The parameters are the values for the question marks in the SQL: the slide after the next one.
+Without the line with row_factory, a row would be used by positions: row[1] instead of row["name"].
+A file that is called database.py is the module database: main.py imports it, as import random in module 02.
+
+---
+
+## The page shows the table
+
+> In the function `index` **one new line** is enough: the items come from the table.
+
+**`main.py`** - replace the line `from fastapi.templating import Jinja2Templates`
+
+```python
+from fastapi.templating import Jinja2Templates
+
+import database
+```
+
+**`main.py`** - add below the line `def index(request: Request, budget: str = ""):`
+
+```python
+    items = database.query("SELECT * FROM item ORDER BY item_id")
+```
+
+**`templates/index.html`** - replace the line `<a href="/items/{{ loop.index0 }}">...`
+
+```html
+        <a href="/items/{{ item.item_id }}">{{ item.name }}</a>: {{ item.price }} RSD
+```
+
+- The answer is a list of rows, and a row is used like a dictionary: `item["price"]`, `{{ item.name }}`. So the loops stay the same.
+- The address of an item is now its primary key, and not its position in the list.
+
+Start the application, `python main.py`: the page shows the **six** items of the table.
+
+Note:
+items is now a local variable of the function index. The global list items is not used there any more; we will delete it when no function needs it.
+Until the next slide the links do not work yet: item_detail still counts the positions of the list.
+"no such table: item" in the terminal: run python create_database.py first.
+
+---
+
+## The page of one item: a value in SQL
+
+> `/items/4` asks for the item with the key 4. The value from the address comes into the SQL in the place of `?`.
+
+**`main.py`** - replace the function `item_detail`
+
+```python
+@app.get("/items/{item_id}")
+def item_detail(request: Request, item_id: str):
+    rows = database.query("SELECT * FROM item WHERE item_id = ?", [item_id])
+    if len(rows) == 0:
+        values = {"message": "There is no such item."}
+        return templates.TemplateResponse(request, "error.html", values)
+    item = rows[0]
+    values = {"item": item, "with_vat": round(item["price"] * 1.2, 2)}
+    return templates.TemplateResponse(request, "item_detail.html", values)
+```
+
+- Every `?` is a place for one value. The values are in a list, in the same order: `[item_id]`.
+- The answer is always a list: with one row, or empty if there is no such item.
+- **Never** put a value into the text of the SQL yourself, with `+` or an f-string: the user could type a piece of SQL.
+
+Note:
+item_id is a text, "4": SQLite compares it with the numbers of the column by itself. For /items/abc the answer is empty.
+Typing SQL into a form is a well-known attack, SQL injection. A value that comes in the place of ? is always only a value, whatever it contains - also a name with a quote, like Miller's Crossing.
+
+---
+
+## Adding and clearing
+
+> The two functions change the table instead of the list. The line `global items` is not needed any more.
+
+**`main.py`** - replace the function `add_item`
+
+```python
+@app.post("/items/add")
+def add_item(request: Request, name: str = Form(""), price: str = Form("")):
+    number = to_number(price)
+    if name == "" or number < 0:
+        values = {"message": "Type a name, and a price that is a whole number."}
+        return templates.TemplateResponse(request, "error.html", values)
+    database.change("INSERT INTO item (name, price) VALUES (?, ?)", [name, number])
+    return RedirectResponse("/", status_code=303)
+```
+
+**`main.py`** - replace the function `clear_items`
+
+```python
+@app.post("/items/clear")
+def clear_items():
+    database.change("DELETE FROM item")
+    return RedirectResponse("/", status_code=303)
+```
+
+- The check is the same as before. Two values, so two `?`, and a list of two values.
+
+Note:
+DELETE FROM item has no WHERE: all the rows are removed.
+
+---
+
+## The list is not needed any more
+
+**`main.py`** - replace `title` and the list `items`
+
+```python
+title = "Shopping list"
+```
+
+| Lecture 03: a list in memory | Now: a table in `shopping.db` |
+|---|---|
+| the global variable `items` | `SELECT * FROM item` |
+| `items[position]` | `SELECT ... WHERE item_id = ?` |
+| `items.append({...})` | `INSERT INTO item ...` |
+| `items = []` | `DELETE FROM item` |
+
+- Try it: add an item, stop the program with Ctrl+C, and start it again. **The item is still there.**
+
+<details class="file"><summary>The whole main.py</summary>
+
+**`main.py`** - the whole file
+
+```python
+from pathlib import Path
+
+import uvicorn
+from fastapi import FastAPI, Form, Request
+from fastapi.responses import RedirectResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+
+import database
+
+BASE_DIR = Path(__file__).parent  # the folder of this file
+
+app = FastAPI()  # the application
+templates = Jinja2Templates(directory=BASE_DIR / "templates")  # the templates of the pages
+app.mount("/static", StaticFiles(directory=BASE_DIR / "static"))  # the style sheet
+
+title = "Shopping list"
+
+
+def to_number(text):
+    """Turns a text into a whole number. A text that is not a number gives -1."""
+    try:
+        return int(text)
+    except ValueError:
+        return -1
+
+
+@app.get("/")
+def index(request: Request, budget: str = ""):
+    items = database.query("SELECT * FROM item ORDER BY item_id")
+    total = 0
+    for item in items:
+        total = total + item["price"]
+
+    message = ""
+    if budget != "":
+        number = to_number(budget)
+        if number < 0:
+            message = "The budget must be a whole number."
+        elif number >= total:
+            message = f"The budget is enough: {number - total} RSD remain."
+        else:
+            message = f"The budget is too small: {total - number} RSD are missing."
+
+    values = {"title": title, "items": items, "total": total, "budget": budget, "message": message}
+    return templates.TemplateResponse(request, "index.html", values)
+
+
+@app.get("/items/{item_id}")
+def item_detail(request: Request, item_id: str):
+    rows = database.query("SELECT * FROM item WHERE item_id = ?", [item_id])
+    if len(rows) == 0:
+        values = {"message": "There is no such item."}
+        return templates.TemplateResponse(request, "error.html", values)
+    item = rows[0]
+    values = {"item": item, "with_vat": round(item["price"] * 1.2, 2)}
+    return templates.TemplateResponse(request, "item_detail.html", values)
+
+
+@app.post("/items/add")
+def add_item(request: Request, name: str = Form(""), price: str = Form("")):
+    number = to_number(price)
+    if name == "" or number < 0:
+        values = {"message": "Type a name, and a price that is a whole number."}
+        return templates.TemplateResponse(request, "error.html", values)
+    database.change("INSERT INTO item (name, price) VALUES (?, ?)", [name, number])
+    return RedirectResponse("/", status_code=303)
+
+
+@app.post("/items/clear")
+def clear_items():
+    database.change("DELETE FROM item")
+    return RedirectResponse("/", status_code=303)
+
+
+@app.get("/about")
+def about(request: Request):
+    return templates.TemplateResponse(request, "about.html")
+
+
+if __name__ == "__main__":
+    uvicorn.run("main:app", port=8000, reload=True)
+```
+
+</details>
+
+<details class="file"><summary>The whole index.html</summary>
+
+**`templates/index.html`** - the whole file
+
+```html
+{% extends "layout.html" %}
+
+{% block content %}
+<h1>{{ title }}</h1>
+<p>Things to buy: {{ items | length }}</p>
+<ul>
+    {% for item in items %}
+    <li>
+        <a href="/items/{{ item.item_id }}">{{ item.name }}</a>: {{ item.price }} RSD
+        {% if item.price >= 1000 %}
+        <strong>expensive</strong>
+        {% endif %}
+    </li>
+    {% endfor %}
+</ul>
+<p>Total: {{ total }} RSD</p>
+
+<form method="get" action="/">
+    My budget: <input name="budget" value="{{ budget }}" size="6"> RSD
+    <button>Check</button>
+</form>
+<p>{{ message }}</p>
+
+<h2>A new item</h2>
+<form method="post" action="/items/add">
+    Name: <input name="name" size="12">
+    Price: <input name="price" size="6"> RSD
+    <button>Add</button>
+</form>
+<br>
+<form method="post" action="/items/clear">
+    <button>Clear the list</button>
+</form>
+{% endblock %}
+```
+
+</details>
+
+Note:
+The new item is also in the console: SELECT * FROM item; The console and the application use the same file.
+
+---
+
+<!-- .slide: class="exercise" -->
+## Exercise 3: delete one item
+
+<div class="columns steps"><div>
+
+In `shopping-list-db`, the page of an item gets a button *Delete*:
+
+1. `templates/item_detail.html`: above the link *Back to the list* add a `POST` form. Its action is `/items/{{ item.item_id }}/delete`, and it has only the button *Delete*.
+2. `main.py`: add this function below `clear_items`, and write the SQL instead of `...`. The statement deletes the row with this `item_id`; write `?` in the place of the value.
+
+```python
+@app.post("/items/{item_id}/delete")
+def delete_item(item_id: str):
+    database.change("...", [item_id])
+    return RedirectResponse("/", status_code=303)
+```
+
+Check it: open the page of the pen, and press *Delete*. The pen is gone from the list - also after a restart.
+
+</div><div>
+
+The result:
+
+![The page localhost:8000/items/2: PEN, Price: 120 RSD, with VAT 144.0 RSD, the button Delete, and the link Back to the list](images/db-exercise-3.png)
+
+</div></div>
+
+<details><summary>Solution</summary>
+
+**`templates/item_detail.html`** - add above the line `<p><a href="/">Back to the list</a></p>`
+
+```html
+<form method="post" action="/items/{{ item.item_id }}/delete">
+    <button>Delete</button>
+</form>
+```
+
+**`main.py`** - add below the function `clear_items`
+
+```python
+@app.post("/items/{item_id}/delete")
+def delete_item(item_id: str):
+    database.change("DELETE FROM item WHERE item_id = ?", [item_id])
+    return RedirectResponse("/", status_code=303)
+```
+
+</details>
+
+Note:
+About 10 minutes.
+A typical mistake: DELETE FROM item without WHERE deletes everything. python create_database.py brings the first data back.
+
+---
+
+## Step 02: a second table
+
+> Every item should belong to a category: school, food or home. Where do we write it?
 
 <div class="columns"><div>
 
@@ -60,715 +785,572 @@ The table `item`:
 | 3 | backpack | 4500 | 1 |
 | 4 | milk | 150 | 2 |
 | 5 | bread | 90 | 2 |
-| 6 | coffee | 650 | 2 |
-| 7 | lamp | 2300 | 3 |
-| 8 | towel | 800 | 3 |
+| 6 | lamp | 2300 | 3 |
 
 </div><div>
 
 The table `category`:
 
-| category_id | name |
+| category_id | category_name |
 |---|---|
 | 1 | school |
 | 2 | food |
 | 3 | home |
 
-- A **row** is one item. A **column** is one kind of value, like a key of the dictionary.
-- Every column has a **type**: here whole numbers and texts.
-
 </div></div>
 
----
-
-## Keys: how the rows refer to each other
-
-> How does an item say to which category it belongs? It holds the number of the category.
-
-- A **primary key** identifies a row: `item_id` in `item`, `category_id` in `category`. No two rows have the same one. The DBMS gives it to every new row: 1, 2, 3 ...
-- A **foreign key** holds the primary key of a row of another table: `category_id` in `item`. *Milk* has the category 2: *food*.
-- So the name of a category is written only **once**. To rename *home* to *house*, one row is changed.
-- The DBMS makes sure that the foreign keys are right: an item of the category 7, which does not exist, is refused.
+- The name of a category is written only once. An item holds only its **number**: milk has the category 2, *food*.
+- `category_id` in `item` is a **foreign key**: the primary key of a row of another table.
 
 Note:
-The page of an item uses the primary key in its address: /items/4 is milk. In lecture 03 the number was the position in the list, and it changed when an item was removed; a primary key never changes.
+To rename food to groceries, one row is changed. If the name were written with every item, it would have to be changed in many rows - and misspelled in some of them.
 
 ---
 
-## CREATE TABLE: making the tables
+<!-- .slide: class="listing" -->
+## The two tables, in SQL
 
-> The tables are made once, by a script: a text file with SQL statements.
+**`tables.sql`** - the whole file. Then make the database again: `python create_database.py`
 
 ```sql
+DROP TABLE IF EXISTS item;
+DROP TABLE IF EXISTS category;
+
 CREATE TABLE category (
-    category_id  INTEGER PRIMARY KEY,
-    name         TEXT    NOT NULL
+    category_id    INTEGER PRIMARY KEY,
+    category_name  TEXT
 );
 
 CREATE TABLE item (
     item_id      INTEGER PRIMARY KEY,
-    name         TEXT    NOT NULL,
-    price        INTEGER NOT NULL,
-    category_id  INTEGER NOT NULL REFERENCES category (category_id)
+    name         TEXT,
+    price        INTEGER,
+    category_id  INTEGER REFERENCES category (category_id)
 );
+
+INSERT INTO category (category_name) VALUES ('school');
+INSERT INTO category (category_name) VALUES ('food');
+INSERT INTO category (category_name) VALUES ('home');
+
+INSERT INTO item (name, price, category_id) VALUES ('notebook', 1250, 1);
+INSERT INTO item (name, price, category_id) VALUES ('pen', 120, 1);
+INSERT INTO item (name, price, category_id) VALUES ('backpack', 4500, 1);
+INSERT INTO item (name, price, category_id) VALUES ('milk', 150, 2);
+INSERT INTO item (name, price, category_id) VALUES ('bread', 90, 2);
+INSERT INTO item (name, price, category_id) VALUES ('lamp', 2300, 3);
 ```
-
-- Every column has a name and a type: `INTEGER`, `REAL` (a decimal number), `TEXT`.
-- `PRIMARY KEY`; `NOT NULL`: a value is required; `REFERENCES`: a foreign key.
-- A statement ends with `;`. Capital letters for the words of SQL are a custom.
-
-Sample: `05-python-db-sqlite/shopping-list-db/database/create-tables.sql`
 
 Note:
-There is no type for dates: a date is a TEXT in the form '2026-12-05' (year, month, day), and such texts sort in the order of time.
-A missing value is called NULL. NOT NULL forbids it; without NOT NULL a column may stay empty.
-Module 06 writes the foreign key on a line of its own, with a name: CONSTRAINT fk_actor_country FOREIGN KEY (country_id) REFERENCES country (country_id). It means the same.
-SQLite does not check the types strictly: it would store a text in an INTEGER column. Other DBMSs refuse it.
-
----
-
-## INSERT INTO: the first rows
-
-> The first rows come from a second script. A row is added with `INSERT`.
-
-```sql
-INSERT INTO category (category_id, name)
-VALUES (1, 'school'),
-       (2, 'food'),
-       (3, 'home');
-
-INSERT INTO item (name, price, category_id)
-VALUES ('notebook', 1250, 1),
-       ('pen', 120, 1),
-       ...
-       ('towel', 800, 3);
-```
-
-- After the name of the table: the columns. After `VALUES`: one pair of parentheses for every row.
-- A text is written in **single quotes**, a number without them.
-- The items get no `item_id`: the DBMS gives them 1, 2, 3 ...
-
-Sample: `05-python-db-sqlite/shopping-list-db/database/insert-data.sql`
-
-Note:
-The categories come first: an item may refer only to a category that already exists.
-A quote inside a text is written twice: 'Miller''s Crossing'.
-
----
-
-## The console: SQL by hand
-
-> To try SQL, we open the database in the console of SQLite, which Python has built in.
-
-```text
-python -m sqlite3 shopping.db           # in the folder shopping-list-db
-```
-
-```text
-sqlite> SELECT * FROM category;
-(1, 'school')
-(2, 'food')
-(3, 'home')
-sqlite> .quit
-```
-
-- After `sqlite>` we type an SQL statement, ended with `;`. A statement may take several lines.
-- Every row of the result is printed in parentheses, its values separated by commas.
-- `.quit` ends the console. A mistyped file name gives a new, empty database.
-
-Note:
-The console is started in the folder shopping-list-db, after the first start of the application, which has made shopping.db.
-If the application then says "no such table: item", the console has made an empty shopping.db before the application made the real one: delete the file, and start the application again.
-At its start the console prints its version and a short help. On macOS the command is python3 -m sqlite3.
-Without the semicolon the console waits for the rest of the statement (the prompt ...). Type ; and press Enter.
-A graphical tool, for example DB Browser for SQLite, shows the tables as tables; it is installed separately.
-
----
-
-## SELECT: reading a table
-
-> The most frequent statement asks for rows. It changes nothing.
-
-<div class="columns"><div>
-
-```sql
-SELECT name, price FROM item;
-```
-
-- `SELECT` names the columns, `FROM` the table.
-- `*` means all the columns.
-- The result is again a table: 8 rows, 2 columns.
-
-</div><div>
-
-```text
-('notebook', 1250)
-('pen', 120)
-('backpack', 4500)
-('milk', 150)
-('bread', 90)
-('coffee', 650)
-('lamp', 2300)
-('towel', 800)
-```
-
-</div></div>
-
-Note:
-The rows come in no particular order - usually in the order in which they were added. ORDER BY, two slides further, sets the order.
-
----
-
-## WHERE: choosing the rows
-
-> Usually only some rows are wanted: those for which a condition holds.
-
-```sql
-SELECT name, price FROM item WHERE price >= 1000;
-SELECT name, price FROM item WHERE category_id = 2 AND price < 500;
-```
-
-```text
-('notebook', 1250)                ('milk', 150)
-('backpack', 4500)                ('bread', 90)
-('lamp', 2300)
-```
-
-- Comparisons: `=`, `<>` (not equal), `<`, `>`, `<=`, `>=`. Python has `==` and `!=`.
-- Conditions are joined with `AND` and `OR`, and turned round with `NOT`.
-- A text is compared in quotes, exactly: `WHERE name = 'milk'`.
-
-Note:
-The two results are printed side by side on the slide; the console prints them one after the other.
-
----
-
-## LIKE and ORDER BY
-
-> A search field looks for a part of a name. A list is shown in a chosen order.
-
-```sql
-SELECT name FROM item WHERE name LIKE 'b%';
-SELECT name, price FROM item ORDER BY price DESC LIMIT 3;
-```
-
-```text
-('backpack',)                     ('backpack', 4500)
-('bread',)                        ('lamp', 2300)
-                                  ('notebook', 1250)
-```
-
-- In a pattern, `%` is any text: `'b%'` begins with *b*, `'%e%'` contains an *e*.
-- `ORDER BY` sorts from the smallest value, `DESC` from the largest.
-- `LIMIT 3` keeps only the first three rows of the result.
-
-Note:
-A row with one value is printed with a comma: ('bread',) - a tuple with one element, as in the introduction to Python.
-LIKE does not distinguish capital letters (for English letters): 'B%' finds the same rows.
-Texts are sorted in the alphabetical order.
-
----
-
-<!-- .slide: class="exercise" -->
-## Exercise 1: the first queries
-
-In the console, with `shopping.db`:
-
-1. The names of the categories, in the alphabetical order.
-2. The names and prices of the items cheaper than 200 RSD.
-3. The items whose names contain an *o*, with their prices, from the cheapest.
-4. Everything about the item number 4.
-
-Expected: *food*, *home*, *school*; *pen*, *milk*, *bread*; *coffee*, *towel*, *notebook*; `(4, 'milk', 150, 2)`. *About 10 minutes.*
-
-<details><summary>Solution</summary>
-
-```sql
-SELECT name FROM category ORDER BY name;
-SELECT name, price FROM item WHERE price < 200;
-SELECT name, price FROM item WHERE name LIKE '%o%' ORDER BY price;
-SELECT * FROM item WHERE item_id = 4;
-```
-
-- 3: *coffee* 650, *towel* 800, *notebook* 1250. *Backpack* has no *o*.
-
-</details>
-
----
-
-## Counting and summing
-
-> In lecture 03 the total was a loop in Python. SQL can calculate it as well.
-
-```sql
-SELECT COUNT(*), SUM(price), AVG(price), MIN(price), MAX(price) FROM item;
-SELECT SUM(price) FROM item WHERE category_id = 1;
-```
-
-```text
-(8, 9860, 1232.5, 90, 4500)
-(5870,)
-```
-
-- These **aggregate functions** make one value from many rows: the number of rows, the sum, the average, the smallest, the largest.
-- With `WHERE` they count only the chosen rows: the school items cost 5870 RSD.
-- `AS` names a column of the result: `SELECT COUNT(*) AS count FROM item`. In Python, the name is the key of the row.
-
-Note:
-The console does not show the names of the columns; Python uses them (the slides on database.py).
+REFERENCES category (category_id) says that the column is a foreign key: its values are keys of the table category.
+The application still works with the new tables, as before: SELECT * FROM item only gives one column more.
+The categories come first: the items use their numbers.
 
 ---
 
 ## INNER JOIN: two tables in one query
 
-> The table `item` holds only the number of the category. To show its name, a query joins the two tables.
+> The table `item` has only the number of the category. To get its name too, a query joins the two tables. In the console:
 
 ```sql
-SELECT item.name, category.name
+SELECT name, price, category_name
 FROM item
 INNER JOIN category ON category.category_id = item.category_id;
 ```
 
 ```text
-('notebook', 'school')   ('pen', 'school')   ('backpack', 'school')   ('milk', 'food')
-('bread', 'food')        ('coffee', 'food')  ('lamp', 'home')         ('towel', 'home')
+('notebook', 1250, 'school')
+('pen', 120, 'school')
+('backpack', 4500, 'school')
+('milk', 150, 'food')
+('bread', 90, 'food')
+('lamp', 2300, 'home')
 ```
 
-- `INNER JOIN ... ON ...` puts next to every item the row of `category` for which the condition holds: the same `category_id`.
-- Both tables have a column `name`: the name of its table comes before it, `item.name`.
-- `WHERE` and `ORDER BY` follow, as in a query of one table.
+- `INNER JOIN` puts next to every item the row of its category: the one with the same `category_id`.
+- Both tables have a column `category_id`. So the name of the table stands before it, with a dot.
+- `WHERE` and `ORDER BY` come after it, as in a query with one table.
 
 Note:
-The console prints the eight rows one under the other; on the slide they are in two lines.
-A join is how the page / of the shopping list shows the category of every item.
+The console: python -m sqlite3 shopping.db. The statement has three lines: the console waits for the semicolon.
 
 ---
 
 ## GROUP BY: one row for every category
 
-> How much does the school cost, and how much the food? The rows are put into groups, and every group is counted.
+> How much does every category cost? The rows are put into groups, and every group is summed on its own.
 
 ```sql
-SELECT category.name, COUNT(*), SUM(item.price)
+SELECT category_name, COUNT(*) AS number, SUM(price) AS total
 FROM item
 INNER JOIN category ON category.category_id = item.category_id
-GROUP BY category.name;
+GROUP BY category_name;
 ```
 
 ```text
-('food', 3, 890)
-('home', 2, 3100)
+('food', 2, 240)
+('home', 1, 2300)
 ('school', 3, 5870)
 ```
 
-- `GROUP BY` puts the rows with the same value together. The aggregate functions are then calculated for every group.
-- The result has one row for every group.
-
----
-
-<!-- .slide: class="exercise" -->
-## Exercise 2: calculating and joining
-
-In the console:
-
-1. How many items cost 1000 RSD or more?
-2. The average price of the food (the category 2).
-3. The name and the category of every item cheaper than 500 RSD.
-4. The price of the most expensive item of every category.
-
-Expected: `(3,)`; `(296.6666666666667,)`; *pen - school*, *milk - food*, *bread - food*; *food* 650, *home* 2300, *school* 4500. *About 10 minutes.*
-
-<details><summary>Solution</summary>
-
-```sql
-SELECT COUNT(*) FROM item WHERE price >= 1000;
-SELECT AVG(price) FROM item WHERE category_id = 2;
-
-SELECT item.name, category.name
-FROM item
-INNER JOIN category ON category.category_id = item.category_id
-WHERE item.price < 500;
-
-SELECT category.name, MAX(item.price)
-FROM item
-INNER JOIN category ON category.category_id = item.category_id
-GROUP BY category.name;
-```
-
-</details>
-
----
-
-## UPDATE and DELETE: changing the data
-
-> A row is added with `INSERT`. Two more statements change the rows that are there.
-
-```sql
-INSERT INTO item (name, price, category_id) VALUES ('tea', 300, 2);
-UPDATE item SET price = 140 WHERE item_id = 2;
-DELETE FROM item WHERE item_id = 9;
-```
-
-- `UPDATE` gives new values to the rows that `WHERE` chooses. `DELETE` removes them.
-- The row is usually chosen by its primary key. The tea has got the key 9.
-- **Without `WHERE`, every row**: `DELETE FROM item;` empties the table - the button *Clear the list* does exactly that.
-- In the console a change is saved at once. There is no undo.
+- `GROUP BY category_name` puts the rows with the same name of the category together.
+- `COUNT(*)` and `SUM(price)` are then calculated for every group: one row for every category.
+- `AS` gives a name to a column of the answer. In the template it is used like the others: `{{ row.total }}`.
 
 Note:
-To get the first data back: stop the application, delete shopping.db, and start the application again.
-SET can change several columns at once: UPDATE item SET name = 'green tea', price = 350 WHERE item_id = 9;
+The console does not show the names of the columns: AS is for the application. Exercise 4 uses this query.
 
 ---
 
-## The database guards its rules
+## The page shows the categories
 
-> The rules of `CREATE TABLE` are checked at every change - whichever program sends it.
-
-```sql
-PRAGMA foreign_keys = ON;
-INSERT INTO item (name, price, category_id) VALUES ('ball', 900, 7);
-INSERT INTO item (name, category_id) VALUES ('ball', 2);
-DELETE FROM category WHERE category_id = 3;
-```
-
-```text
-IntegrityError (SQLITE_CONSTRAINT_FOREIGNKEY): FOREIGN KEY constraint failed
-IntegrityError (SQLITE_CONSTRAINT_NOTNULL): NOT NULL constraint failed: item.price
-IntegrityError (SQLITE_CONSTRAINT_FOREIGNKEY): FOREIGN KEY constraint failed
-```
-
-- There is no category 7; the ball has no price; *home* still has items. Each change is refused, and nothing is changed.
-- SQLite checks the foreign keys only after `PRAGMA foreign_keys = ON;`, in every new connection. Without it, the first and the third statements pass.
-
-Note:
-A PRAGMA is a setting of SQLite itself. The setting lasts until the console is closed. Other DBMSs always check foreign keys.
-
----
-
-<!-- .slide: class="exercise" -->
-## Exercise 3: changes
-
-In the console, with the foreign keys switched on:
-
-1. Add the category *sport*, and a ball of 1800 RSD in it. Reload the page of the shopping list.
-2. The ball is on sale: 1500 RSD.
-3. Try to delete the category *sport*. Then delete the ball, and then the category.
-
-Expected: the page shows the ball at once, in the category *sport*; the first deletion of the category is refused. *About 10 minutes.*
-
-<details><summary>Solution</summary>
-
-```sql
-PRAGMA foreign_keys = ON;
-INSERT INTO category (name) VALUES ('sport');
-SELECT * FROM category;
-INSERT INTO item (name, price, category_id) VALUES ('ball', 1800, 4);
-SELECT * FROM item WHERE name = 'ball';
-UPDATE item SET price = 1500 WHERE item_id = 9;
-DELETE FROM category WHERE category_id = 4;
-DELETE FROM item WHERE item_id = 9;
-DELETE FROM category WHERE category_id = 4;
-```
-
-- The two `SELECT` statements show the keys that the DBMS has given: 4 for *sport*, and 9 for the ball (if no other item was added).
-- The application reads the same file: it shows every change of the console.
-
-</details>
-
----
-
-## The application talks to the database
-
-> The application sends the same SQL as the console - from Python, with the module `sqlite3`.
-
-![The complete system: the browser shows the pages to a person and talks HTML over HTTP with the web application at localhost:8000 - its pages and the module database.py, one program started with python main.py. The web application sends SQL, with the module sqlite3, to the database: the SQLite file shopping.db.](images/complete-system.svg)
-
-- The browser talks only to the application, and only the application talks to the database.
-- In the application, one module works with the database: `database.py`.
-
----
-
-## `database.py`: a connection
-
-> The application has one module for the database: `database.py`. Its first function opens the file.
+**`main.py`** - replace the line `items = database.query("SELECT * FROM item ORDER BY item_id")`
 
 ```python
-def connect() -> sqlite3.Connection:
-    """Opens a connection to the database. Whoever opens it, closes it with close()."""
-    connection = sqlite3.connect(DATABASE_FILE)
-    connection.row_factory = sqlite3.Row  # the values of a row can be reached by the names of the columns
-    # SQLite checks foreign keys only if this is switched on - for every connection
-    connection.execute("PRAGMA foreign_keys = ON")
-    return connection
-```
-
-- `sqlite3.connect` opens the file and gives a **connection**: through it, the program sends SQL.
-- `row_factory`: every row of a result knows the names of its columns.
-- `PRAGMA foreign_keys = ON`: as in the console, for every connection.
-
-Sample: `05-python-db-sqlite/shopping-list-db/database.py`
-
-Note:
-DATABASE_FILE is the path of shopping.db: BASE_DIR / "shopping.db", as the templates are BASE_DIR / "templates".
-import sqlite3 is at the beginning of the module: sqlite3 is a part of Python.
-Every function of database.py opens its own connection and closes it again. For a small application that is simple and safe.
-
----
-
-## query(): reading
-
-> Every SELECT of the application goes through one function. It returns the rows as a list of dictionaries - as the list of lecture 03.
-
-```python
-def query(sql: str, parameters: tuple = ()) -> list[dict]:
-    """Sends a SELECT, and returns its rows as a list of dictionaries."""
-    connection = connect()
-    rows = connection.execute(sql, parameters).fetchall()
-    connection.close()
-    result = []
-    for row in rows:
-        result.append(dict(row))  # the names of the columns are the keys
-    return result
-```
-
-- `execute` sends one statement. `fetchall()` gives all the rows of the result. `close()` closes the connection.
-- `dict(row)` makes a dictionary of a row. The parameters: the next slides.
-
-Sample: `05-python-db-sqlite/shopping-list-db/database.py`
-
----
-
-## The page / asks for the items
-
-> The function of the page sends a query with a join. The template gets a list of dictionaries, as before.
-
-```python
-@app.get("/")
-def index(request: Request, budget: int = 5000):
-    items = database.query(
-        """
-        SELECT item.item_id, item.name, item.price, category.name AS category
+    items = database.query("""
+        SELECT item_id, name, price, category_name
         FROM item
         INNER JOIN category ON category.category_id = item.category_id
-        ORDER BY item.item_id
-        """
-    )
+        ORDER BY item_id
+    """)
+    categories = database.query("SELECT * FROM category ORDER BY category_name")
 ```
 
-- `AS category` names the column, so that every dictionary has the key `category`: the template writes `{{ item.category }}`.
-- The rest of the function is that of lecture 03: the total, and the template.
-
-Sample: `05-python-db-sqlite/shopping-list-db/main.py`
-
-Note:
-A text in triple quotes may take several lines: the SQL is written as in the console.
-The function also asks for the categories, for the drop-down list of the form: database.query("SELECT category_id, name FROM category ORDER BY name").
-total_price(items) is the loop of lecture 03, unchanged: every item is again a dictionary with the key "price".
-
----
-
-## Values from the user: parameters
-
-> The page of an item needs the number from the address. A value goes into SQL only as a **parameter**.
+**`main.py`** - replace the line `values = {"title": title, "items": items, ...}`
 
 ```python
-@app.get("/items/{item_id}")
-def item_detail(request: Request, item_id: int):
-    rows = database.query(
-        """
-        SELECT item.name, item.price, category.name AS category
-        FROM item
-        INNER JOIN category ON category.category_id = item.category_id
-        WHERE item.item_id = ?
-        """,
-        (item_id,),
-    )
-    if len(rows) == 0:
-        raise HTTPException(status_code=404, detail="Item not found")
+    values = {"title": title, "items": items, "categories": categories, "total": total,
+              "budget": budget, "message": message}
 ```
 
-- Every `?` is a place for one value. The values come in a tuple, in order. One value: `(item_id,)`.
-- **Never** paste a value into the text of SQL, e.g. with an f-string. A typed `x' OR 'a' = 'a` would change the statement: this attack is called **SQL injection**.
+**`templates/index.html`** - replace the line `<a href="/items/{{ item.item_id }}">...`
+
+```html
+        <a href="/items/{{ item.item_id }}">{{ item.name }}</a>: {{ item.price }} RSD ({{ item.category_name }})
+```
+
+- The first query is the join of the last slides. A text in **triple quotes** can have several lines.
+- The second one is for the form on the next slide: the list of all the categories.
 
 Note:
-After the check: item = rows[0], the price with VAT, and the template - as in lecture 03.
-Without the comma, (item_id) is only a number in parentheses, not a tuple.
-With a pasted value, a name like Miller's Crossing already breaks the statement: its quote ends the text. A parameter is always only a value, whatever it contains.
+Both changes of main.py are in the function index. The line with values is the last but one of the function.
 
 ---
 
-## change(): INSERT, UPDATE, DELETE
+## A new item gets a category
 
-> A change is sent in the same way, and then saved with `commit()`.
+**`templates/index.html`** - add above the line `<button>Add</button>`
+
+```html
+    <select name="category_id">
+        {% for category in categories %}
+        <option value="{{ category.category_id }}">{{ category.category_name }}</option>
+        {% endfor %}
+    </select>
+```
+
+**`main.py`** - replace the function `add_item`
+
+```python
+@app.post("/items/add")
+def add_item(request: Request, name: str = Form(""), price: str = Form(""), category_id: str = Form("")):
+    number = to_number(price)
+    if name == "" or number < 0:
+        values = {"message": "Type a name, and a price that is a whole number."}
+        return templates.TemplateResponse(request, "error.html", values)
+    database.change(
+        "INSERT INTO item (name, price, category_id) VALUES (?, ?, ?)",
+        [name, number, category_id],
+    )
+    return RedirectResponse("/", status_code=303)
+```
+
+- A drop-down list: the user sees the **name** of the category, and the form sends its **key** - the `value`.
+
+Note:
+The drop-down list was explained in the lecture on HTML: select and option. Here the options are made by a loop.
+
+---
+
+## The result
 
 <div class="columns"><div>
 
+- Start the application. Add *tea*, 300 RSD, *food*: it is in the list, with its category.
+- Restart the program: the tea is still there.
+- In the console, `SELECT * FROM item;` shows the new row: `(7, 'tea', 300, 2)`.
+
+<details class="file"><summary>The whole main.py</summary>
+
+**`main.py`** - the whole file
+
 ```python
-def change(sql: str, parameters: tuple = ()) -> None:
-    connection = connect()
-    connection.execute(sql, parameters)
-    connection.commit()
-    connection.close()
+from pathlib import Path
+
+import uvicorn
+from fastapi import FastAPI, Form, Request
+from fastapi.responses import RedirectResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+
+import database
+
+BASE_DIR = Path(__file__).parent  # the folder of this file
+
+app = FastAPI()  # the application
+templates = Jinja2Templates(directory=BASE_DIR / "templates")  # the templates of the pages
+app.mount("/static", StaticFiles(directory=BASE_DIR / "static"))  # the style sheet
+
+title = "Shopping list"
+
+
+def to_number(text):
+    """Turns a text into a whole number. A text that is not a number gives -1."""
+    try:
+        return int(text)
+    except ValueError:
+        return -1
+
+
+@app.get("/")
+def index(request: Request, budget: str = ""):
+    items = database.query("""
+        SELECT item_id, name, price, category_name
+        FROM item
+        INNER JOIN category ON category.category_id = item.category_id
+        ORDER BY item_id
+    """)
+    categories = database.query("SELECT * FROM category ORDER BY category_name")
+    total = 0
+    for item in items:
+        total = total + item["price"]
+
+    message = ""
+    if budget != "":
+        number = to_number(budget)
+        if number < 0:
+            message = "The budget must be a whole number."
+        elif number >= total:
+            message = f"The budget is enough: {number - total} RSD remain."
+        else:
+            message = f"The budget is too small: {total - number} RSD are missing."
+
+    values = {"title": title, "items": items, "categories": categories, "total": total,
+              "budget": budget, "message": message}
+    return templates.TemplateResponse(request, "index.html", values)
+
+
+@app.get("/items/{item_id}")
+def item_detail(request: Request, item_id: str):
+    rows = database.query("SELECT * FROM item WHERE item_id = ?", [item_id])
+    if len(rows) == 0:
+        values = {"message": "There is no such item."}
+        return templates.TemplateResponse(request, "error.html", values)
+    item = rows[0]
+    values = {"item": item, "with_vat": round(item["price"] * 1.2, 2)}
+    return templates.TemplateResponse(request, "item_detail.html", values)
+
+
+@app.post("/items/add")
+def add_item(request: Request, name: str = Form(""), price: str = Form(""), category_id: str = Form("")):
+    number = to_number(price)
+    if name == "" or number < 0:
+        values = {"message": "Type a name, and a price that is a whole number."}
+        return templates.TemplateResponse(request, "error.html", values)
+    database.change(
+        "INSERT INTO item (name, price, category_id) VALUES (?, ?, ?)",
+        [name, number, category_id],
+    )
+    return RedirectResponse("/", status_code=303)
+
+
+@app.post("/items/clear")
+def clear_items():
+    database.change("DELETE FROM item")
+    return RedirectResponse("/", status_code=303)
+
+
+@app.get("/about")
+def about(request: Request):
+    return templates.TemplateResponse(request, "about.html")
+
+
+if __name__ == "__main__":
+    uvicorn.run("main:app", port=8000, reload=True)
+```
+
+</details>
+
+<details class="file"><summary>The whole index.html</summary>
+
+**`templates/index.html`** - the whole file
+
+```html
+{% extends "layout.html" %}
+
+{% block content %}
+<h1>{{ title }}</h1>
+<p>Things to buy: {{ items | length }}</p>
+<ul>
+    {% for item in items %}
+    <li>
+        <a href="/items/{{ item.item_id }}">{{ item.name }}</a>: {{ item.price }} RSD ({{ item.category_name }})
+        {% if item.price >= 1000 %}
+        <strong>expensive</strong>
+        {% endif %}
+    </li>
+    {% endfor %}
+</ul>
+<p>Total: {{ total }} RSD</p>
+
+<form method="get" action="/">
+    My budget: <input name="budget" value="{{ budget }}" size="6"> RSD
+    <button>Check</button>
+</form>
+<p>{{ message }}</p>
+
+<h2>A new item</h2>
+<form method="post" action="/items/add">
+    Name: <input name="name" size="12">
+    Price: <input name="price" size="6"> RSD
+    <select name="category_id">
+        {% for category in categories %}
+        <option value="{{ category.category_id }}">{{ category.category_name }}</option>
+        {% endfor %}
+    </select>
+    <button>Add</button>
+</form>
+<br>
+<form method="post" action="/items/clear">
+    <button>Clear the list</button>
+</form>
+{% endblock %}
+```
+
+</details>
+
+</div><div>
+
+![The shopping list in the browser: six items, each with its category in parentheses, the total 8410 RSD, the budget, and the form for a new item with a drop-down list of the categories](images/db-categories.png)
+
+</div></div>
+
+Note:
+The whole main.py under the button is without the function of Exercise 3, delete_item.
+
+---
+
+<!-- .slide: class="exercise" -->
+## Exercise 4: a page with the categories
+
+<div class="columns steps"><div>
+
+In `shopping-list-db`, a new page shows how many items every category has, and their total:
+
+1. `main.py`: add this function below `clear_items`. Instead of `...` write the query of the slide *GROUP BY*.
+
+```python
+@app.get("/categories")
+def categories(request: Request):
+    rows = database.query("""
+        ...
+    """)
+    values = {"categories": rows}
+    return templates.TemplateResponse(request, "categories.html", values)
+```
+
+2. `templates/categories.html`, a new page that extends the layout: the title and the heading *Categories*, and a list `<ul>` with one `<li>` for every category. Its values are `category_name`, `number` and `total`.
+3. `templates/menu.html`: the link *Categories*, to `/categories`.
+
+</div><div>
+
+The result:
+
+![The page localhost:8000/categories: food: 2 items, 240 RSD; home: 1 items, 2300 RSD; school: 3 items, 5870 RSD](images/db-exercise-4.png)
+
+</div></div>
+
+<details><summary>Solution</summary>
+
+**`main.py`** - add below the function `clear_items`
+
+```python
+@app.get("/categories")
+def categories(request: Request):
+    rows = database.query("""
+        SELECT category_name, COUNT(*) AS number, SUM(price) AS total
+        FROM item
+        INNER JOIN category ON category.category_id = item.category_id
+        GROUP BY category_name
+    """)
+    values = {"categories": rows}
+    return templates.TemplateResponse(request, "categories.html", values)
+```
+
+<div class="columns"><div>
+
+**`templates/categories.html`** - the whole file
+
+```html
+{% extends "layout.html" %}
+
+{% block title %}Categories{% endblock %}
+
+{% block content %}
+<h1>Categories</h1>
+<ul>
+    {% for category in categories %}
+    <li>{{ category.category_name }}: {{ category.number }} items, {{ category.total }} RSD</li>
+    {% endfor %}
+</ul>
+{% endblock %}
 ```
 
 </div><div>
 
-```python
-@app.post("/items/clear")
-def clear_items():
-    database.change("DELETE FROM item")
-    return RedirectResponse(
-        "/", status_code=status.HTTP_303_SEE_OTHER
-    )
+**`templates/menu.html`** - the whole file
+
+```html
+<nav>
+    <a href="/">Shopping list</a>
+    <a href="/categories">Categories</a>
+    <a href="/about">About</a>
+</nav>
 ```
 
 </div></div>
 
-In the function `add_item`, the values of the form are the parameters of an `INSERT`:
-
-```python
-database.change(
-    "INSERT INTO item (name, price, category_id) VALUES (?, ?, ?)",
-    (name, price, category_id),
-)
-```
-
-- `commit()` saves the change in the file. Without it, the change is lost when the connection closes.
-
-Note:
-The form has a third field: a drop-down list (select) of the categories, with the name category_id. Its options are made by a loop over the categories.
-The return of clear_items is broken into three lines on the slide.
-If the DBMS refuses a change, execute raises an IntegrityError, and the page answers 500 Internal Server Error. Module 06 catches the error and shows the reason as a message.
-
----
-
-## The first start: create_database()
-
-> The file `shopping.db` is made by the application itself, from the two scripts.
-
-```python
-def create_database() -> None:
-    if DATABASE_FILE.exists():
-        return
-    connection = connect()
-    for script in ["create-tables.sql", "insert-data.sql"]:
-        connection.executescript((BASE_DIR / "database" / script).read_text(encoding="utf-8"))
-    connection.close()
-```
-
-- `main.py` calls it once, at the start: `database.create_database()`.
-- `executescript` executes all the statements of a script.
-- When the file exists, nothing is done. **A change of the scripts takes effect only after `shopping.db` is deleted.**
-
-Note:
-The scripts are in the folder database, next to database.py.
-The .db files are not kept in git: the scripts are the source, and the database is made from them.
-On Windows a file that is open in the console cannot be deleted: quit the console first.
-
----
-
-## From a list in memory to a database
-
-> What has changed since step 09 of lecture 03? Only the places that used the list.
-
-| Step 09: a list in memory | Now: a table in `shopping.db` |
-|---|---|
-| the global variable `items` | the table `item` |
-| `items.append({...})` | `INSERT INTO item ...` |
-| `global items` and `items = []` | `DELETE FROM item` |
-| `items[number]`: the position | `WHERE item.item_id = ?`: the primary key |
-| lost at a restart | kept in the file |
-
-- The templates hardly changed: the rows come as dictionaries.
-- Every user of the application sees the same data, as before.
-
----
-
-<!-- .slide: class="exercise" -->
-## Exercise 4: delete one item
-
-In a copy of `shopping-list-db`:
-
-1. The page of an item gets a POST form with the button *Delete*. It is sent to `/items/{item_id}/delete`.
-2. The function of this route deletes the row with that key, and sends the browser to `/`.
-3. The template `item_detail.html` needs the key: add `item.item_id` to the `SELECT` of the page.
-
-Expected: after *Delete* the item is gone from the list - also after a restart. *About 15 minutes.*
-
-<details><summary>Solution</summary>
-
-```python
-@app.post("/items/{item_id}/delete")
-def delete_item(item_id: int):
-    database.change("DELETE FROM item WHERE item_id = ?", (item_id,))
-    return RedirectResponse("/", status_code=status.HTTP_303_SEE_OTHER)
-```
-
-```sql
-        SELECT item.item_id, item.name, item.price, category.name AS category
-```
-
-```html
-<form method="post" action="/items/{{ item.item_id }}/delete">
-    <button>Delete</button>
-</form>
-```
-
 </details>
+
+Note:
+About 15 minutes.
+A category without items is not on the page: INNER JOIN gives only the pairs that fit.
 
 ---
 
 ## Summary
 
-- A **database** keeps data that has to last. A **DBMS** - here SQLite, one file - guards it.
-- Data is kept in **tables**. A **primary key** identifies a row, a **foreign key** refers to a row of another table.
-- `CREATE TABLE` makes a table, `INSERT` adds rows, `UPDATE` and `DELETE` change them.
-- `SELECT ... FROM ... WHERE ... ORDER BY`; `COUNT`, `SUM`; `INNER JOIN`; `GROUP BY`.
-- From Python: `connect`, `execute`, `fetchall`, `commit`. Values only as **parameters** (`?`).
+- A **database** keeps the data that has to last. SQLite keeps it in one file.
+- The data is in **tables**. A **primary key** is the number of a row, a **foreign key** is the number of a row of another table.
+- `CREATE TABLE` makes a table. `INSERT`, `UPDATE` and `DELETE` change its rows.
+- `SELECT ... FROM ... WHERE ... ORDER BY` reads them. `COUNT` and `SUM` calculate, `INNER JOIN` joins two tables, `GROUP BY` calculates for every group.
+- In Python: `database.query(...)` and `database.change(...)`. The values come in the place of `?`.
 
 Note:
-Things to try: start the application, add an item, and find it in the console with SELECT. Delete it in the console, and reload the page.
+Things to try: add an item in the console with INSERT, and reload the page. Delete it there, and reload the page again.
 
 ---
 
-## Next: the complete system, and the project
+## Next: the actors, and the project
 
-> Module 06 is the actors application of module 04, with its data in a database. The project of the course is a system of this kind.
+> Module 06 is a ready-made application: the actors of module 04, with their data in a database.
 
-- `06-python-fastapi-sqlite`: the tables `actor` and `country`, a foreign key, and a `database.py` with `query()` and `change()`.
-- A refused change - a country that still has actors is deleted - becomes a message on the page.
-- **The project**, in the same way: your tables in `create-tables.sql`, the first rows in `insert-data.sql`, `database.py`, and a function with SQL for every page and every button.
+| Step of module 06 | What it uses | In this lecture |
+|---|---|---|
+| `01-actors-db` | the table `actor`; showing, adding, changing and deleting | step 01, exercise 3 |
+| `02-actors-countries-db` | a second table, `country`; a drop-down list; a page with `GROUP BY` | step 02, exercise 4 |
+| `03-actors-filter` | only the actors of one country: a `GET` form and `WHERE` | new |
+
+- **The project** of the course is an application of this kind: [My budget](https://github.com/kartelj/ekof_dss/blob/main/project.md). Every part of it has an example in the lectures or in module 06.
 
 Note:
-In module 06 the SQL is in services: modules with the functions that the pages call (actor_service.py, country_service.py). Its query() returns the rows of sqlite3 without making dictionaries of them; a value is read in the same way, row["first_name"].
+Module 06 shows two things that this lecture does not: a form that changes a row, with UPDATE - the form is the one of module 04, step 04-actor-edit - and a page that shows only some of the rows.
+The project is described in its own document, project.md, with pictures of all the pages and the points of every part.
 
 ---
 
 <!-- .slide: class="exercise" -->
-## Assignment: the film site, with a database
+## Assignment: a film site with a database
 
-The film site of the assignment of lecture 03 keeps its films in a database:
+<div class="columns"><div>
 
-1. `database/create-tables.sql`: the table `film` - `film_id`, `title`, `year`, `director`. `database/insert-data.sql`: three films.
-2. `database.py`: as in the shopping list, with the file `films.db`.
-3. `/`: the number of films, with `COUNT(*)`.
-4. `/films`: the films, sorted by year. Every title is a link to the page of its film: `/films/1`, `/films/2` ...
-5. `/films/{film_id}`: one film, or 404. `/films/add`: an `INSERT`, then Post/Redirect/Get.
+![The page localhost:8000: the list of three films, sorted by year: 1979 Alien, 1996 Fargo, 2001 Amélie, and the sentence Number of films: 3](images/db-film-index.png)
 
-*About 40 minutes.*
+</div><div>
+
+![The page localhost:8000/films/1: Fargo, Year: 1996, Director: Joel Coen, the button Delete, and the link Back to the list](images/db-film-detail.png)
+
+</div><div>
+
+![The page localhost:8000/new: a form with the fields Title, Year and Director, and the button Add](images/db-film-new.png)
+
+</div></div>
+
+| Address | The function | What it does |
+|---|---|---|
+| `GET /` | `index` | shows the films, sorted by year, and their number |
+| `GET /films/{film_id}` | `film_detail` | shows one film, or the page of the error |
+| `GET /new` | `new_film` | shows the form for a new film |
+| `POST /films/add` | `add_film` | checks the values, adds the film, and goes back to `/` |
+| `POST /films/{film_id}/delete` | `delete_film` | deletes the film, and goes back to `/` |
+
+Note:
+About 45 minutes. One table, film, and three pages. The next slides say how to make it, and how to check it.
+
+---
+
+<!-- .slide: class="exercise" -->
+## Assignment, part 1: the database
+
+1. Copy the folder `shopping-list-db`, and call the copy `film-site`.
+2. In `create_database.py` and in `database.py` change the name of the file: `films.db` instead of `shopping.db`.
+3. `tables.sql`: delete the old text, and write the table `film` with the columns `film_id`, `title`, `year` and `director` - as the table `item` in step 01. Then these rows:
+
+```sql
+INSERT INTO film (title, year, director) VALUES ('Fargo', 1996, 'Joel Coen');
+INSERT INTO film (title, year, director) VALUES ('Amélie', 2001, 'Jean-Pierre Jeunet');
+INSERT INTO film (title, year, director) VALUES ('Alien', 1979, 'Ridley Scott');
+```
+
+4. Run `python create_database.py`, and check it in the console, `python -m sqlite3 films.db`:
+
+```text
+sqlite> SELECT * FROM film ORDER BY year;
+(3, 'Alien', 1979, 'Ridley Scott')
+(1, 'Fargo', 1996, 'Joel Coen')
+(2, 'Amélie', 2001, 'Jean-Pierre Jeunet')
+```
+
+Note:
+The file shopping.db of the copied folder is not needed any more: delete it.
+
+---
+
+<!-- .slide: class="exercise" -->
+## Assignment, part 2: the program and the pages
+
+Every function has its model in the shopping list. Write them one after the other, and try each of them:
+
+| In `main.py` | Its model | The template |
+|---|---|---|
+| `index` | `index`, without the budget and the categories | `index.html`: the list, and the number of the films |
+| `film_detail` | `item_detail` | `film_detail.html`: the year, the director, and the form with *Delete* |
+| `new_film` | `about` | `new_film.html`: the form with the fields `title`, `year` and `director` |
+| `add_film` | `add_item` | `error.html`: *Type a title, a director, and a year that is a whole number.* |
+| `delete_film` | `delete_item` of Exercise 3 | |
+
+- `layout.html`: the title is *Films*. `menu.html`: the links are *Films* (`/`) and *A new film* (`/new`).
+- The rest of the shopping list is not needed: delete its functions, and the pages `item_detail.html` and `about.html`.
+
+Note:
+The year is checked with to_number, like the price. The title and the director must not be empty.
+Start with index: leave out the other functions until the page / works.
 
 ---
 
 <!-- .slide: class="exercise" -->
 ## Assignment: how to check it
 
-- The home page says that there are 3 films; the list is sorted by year.
-- Add *Heat*, 1995, Michael Mann: it is the first film of the list, the oldest one.
-- Stop the program and start it again: *Heat* is still there.
-- `/films/99` answers `{"detail":"Film not found"}` with the status 404.
-- In the console: `SELECT * FROM film;` shows the same films as the page.
+- The page `/` shows *Alien* (1979), *Fargo* (1996) and *Amélie* (2001), in this order, and *Number of films: 3*.
+- Every title leads to the page of its film. `/films/99` and `/films/abc` show *There is no such film.*
+- Add *Heat*, 1995, Michael Mann: it is the second film of the list. Press F5: it is not added again.
+- Stop the program, and start it again: *Heat* is still there.
+- Add a film without a title, or with the year `abc`: the page of the error says what is wrong.
+- Open the page of *Heat*, and press *Delete*: there are three films again.
 
-A solution, with a short description: [exercises/05-01-databases-sql](https://github.com/kartelj/ekof_dss/tree/main/exercises/05-01-databases-sql)
+A solution: [exercises/05-01-databases-sql/film-site](https://github.com/kartelj/ekof_dss/tree/main/exercises/05-01-databases-sql/film-site)
+
+Note:
+The solutions of the exercises 3 and 4 are in the same folder, exercises/05-01-databases-sql: exercise-3 and exercise-4.
 
 ---
 

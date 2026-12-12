@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>{{ title }}</title>
+</head>
+<body>
+    <h1>{{ title }}</h1>
+    <p>{{ films | length }} films</p>
+    <ul>
+        {% for film in films %}
+        <li>
+            {{ film.title | upper }} ({{ film.year }})
+            {% if film.year < 2000 %}
+            - a classic
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+    <p><a href="/about">About this application</a></p>
+</body>
+</html>

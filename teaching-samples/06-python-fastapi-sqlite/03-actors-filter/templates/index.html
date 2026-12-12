@@ -1,0 +1,30 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<h1>Actors</h1>
+<form class="form-inline mb-3" method="get" action="/">
+    Country:
+    <select class="form-control mx-2" name="country_id">
+        <option value="">all the countries</option>
+        {% for country in countries %}
+        <option value="{{ country.country_id }}" {% if country.country_id == chosen %}selected{% endif %}>{{ country.country_name }}</option>
+        {% endfor %}
+    </select>
+    <button class="btn btn-primary">Show</button>
+</form>
+<table class="table table-striped">
+    <tr>
+        <th>Name</th>
+        <th>Country</th>
+        <th>Born</th>
+    </tr>
+    {% for actor in actors %}
+    <tr>
+        <td><a href="/actors/{{ actor.actor_id }}">{{ actor.name }}</a></td>
+        <td>{{ actor.country_name }}</td>
+        <td>{{ actor.born }}</td>
+    </tr>
+    {% endfor %}
+</table>
+<p>Number of actors: {{ actors | length }}</p>
+{% endblock %}

@@ -10,6 +10,7 @@ What to take is described in tools/screenshots/<lecture>.json - a list of shots 
     {
         "file": "fastapi-incrementer.png",      the name of the picture in presentations/images
         "sample": "03-python-fastapi",          the sample that is started (a folder with main.py) ...
+                                                (the solution of an exercise: "exercises/<lecture>/<folder>")
         "path": "/incrementer",                 ... and the address that is opened in it
         "steps": [{"click": "text=Increment"}]  what the user does before the picture is taken
     }
@@ -33,7 +34,7 @@ The steps are {"fill": selector, "value": text}, {"select": selector, "value": o
 a selector is anything that Playwright understands, e.g. "#name", "text=Save" or "button >> nth=1".
 
 The samples are copied to a temporary folder and run there, so nothing in the repository changes
-(the databases that the samples create are thrown away). The browser is Google Chrome if it is
+(the databases are made there, with the create_database.py of the sample). The browser is Google Chrome if it is
 installed, otherwise the Chromium of Playwright (python -m playwright install chromium).
 """
 
@@ -110,7 +111,7 @@ def free_port() -> int:
 
 
 class Samples:
-    """Starts the samples (each one once, on a free port) in a temporary copy of teaching-samples."""
+    """Starts the samples (each one once, on a free port) in a temporary copy of teaching-samples and exercises."""
 
     def __init__(self, folder: Path):
         self.folder = folder
@@ -136,6 +137,9 @@ class Samples:
     def start(self, sample: str) -> tuple[subprocess.Popen, int]:
         folder = self.folder / sample
         env = dict(os.environ)
+        if (folder / "create_database.py").exists():
+            subprocess.run([sys.executable, "create_database.py"], cwd=folder, env=env, check=True,
+                           stdout=subprocess.DEVNULL)
         port = free_port()
         process = subprocess.Popen(
             [sys.executable, "-m", "uvicorn", "main:app", "--port", str(port)],
@@ -261,7 +265,7 @@ def take(browser, samples: Samples, shot: dict) -> bytes:
 
 def frame(browser, content: str, width: int) -> bytes:
     """Draws the window around the picture, and returns a picture of both (with transparent corners)."""
-    context = browser.new_context(viewport={"width": width + 60, "height": 400}, device_scale_factor=SCALE)
+    context = browser.new_context(viewport={"width": width + 60, "height": 1600}, device_scale_factor=SCALE)
     page = context.new_page()
     page.set_content(f"<!DOCTYPE html><html><head><style>{FRAME_CSS}</style></head><body>{content}</body></html>")
     picture = page.locator(".shot").screenshot(omit_background=True)
@@ -273,8 +277,8 @@ def main() -> None:
     lectures = sys.argv[1:] or sorted(path.stem for path in SHOTS.glob("*.json"))
     failures = []
     with tempfile.TemporaryDirectory() as temporary, sync_playwright() as playwright:
-        shutil.copytree(ROOT / "teaching-samples", Path(temporary) / "samples",
-                        ignore=shutil.ignore_patterns("__pycache__", "*.db"))
+        for source, target in [("teaching-samples", "samples"), ("exercises", "samples/exercises")]:
+            shutil.copytree(ROOT / source, Path(temporary) / target, ignore=shutil.ignore_patterns("__pycache__", "*.db"))
         samples = Samples(Path(temporary) / "samples")
         try:
             browser = playwright.chromium.launch(channel="chrome")

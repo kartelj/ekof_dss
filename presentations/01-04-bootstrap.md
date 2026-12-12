@@ -1001,7 +1001,7 @@ When you look for help on the web, check which version the answer is written for
 - **Utility classes** for spacing, borders and colours; the colours are **contextual**.
 - A ready-made look for text, images, tables and forms.
 - **Components** - alerts, buttons, cards, navbars - are a few elements with the right classes.
-- All the web applications that we write later in the course use Bootstrap 4.5.2.
+- Later in the course the actors application (modules 04 and 06) uses Bootstrap 4.5.2 too, and so can your project.
 
 ---
 

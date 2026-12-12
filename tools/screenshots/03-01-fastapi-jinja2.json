@@ -1,65 +1,22 @@
 [
-    {
-        "file": "fastapi-first-page.png",
-        "sample": "03-python-fastapi/shopping-list/01-first-page",
-        "path": "/",
-        "width": 620, "height": 180
-    },
-    {
-        "file": "fastapi-values.png",
-        "sample": "03-python-fastapi/shopping-list/02-values",
-        "path": "/",
-        "width": 620, "height": 236
-    },
-    {
-        "file": "fastapi-list-if.png",
-        "sample": "03-python-fastapi/shopping-list/04-if",
-        "path": "/",
-        "width": 620, "height": 264
-    },
-    {
-        "file": "fastapi-layout.png",
-        "sample": "03-python-fastapi/shopping-list/05-layout",
-        "path": "/",
-        "width": 700, "height": 330
-    },
-    {
-        "file": "fastapi-budget-get.png",
-        "sample": "03-python-fastapi/shopping-list/07-budget-get",
-        "path": "/",
-        "steps": [
-            {"fill": "input[name=budget]", "value": "6000"},
-            {"click": "text=Check"}
-        ],
-        "width": 700, "height": 410
-    },
-    {
-        "file": "fastapi-item-path.png",
-        "sample": "03-python-fastapi/shopping-list/08-item-path",
-        "path": "/items/2",
-        "width": 700, "height": 256
-    },
-    {
-        "file": "fastapi-add-post.png",
-        "sample": "03-python-fastapi/shopping-list/09-add-post",
-        "path": "/",
-        "steps": [
-            {"fill": "input[name=name]", "value": "milk"},
-            {"fill": "input[name=price]", "value": "150"},
-            {"click": "text=Add"}
-        ],
-        "width": 700, "height": 540
-    },
-    {
-        "file": "fastapi-escaping.png",
-        "sample": "03-python-fastapi/shopping-list/09-add-post",
-        "path": "/",
-        "steps": [
-            {"fill": "input[name=name]", "value": "<b>bread</b>"},
-            {"fill": "input[name=price]", "value": "90"},
-            {"click": "text=Add"}
-        ],
-        "width": 700, "height": 600,
-        "element": "ul"
-    }
+    {"file": "fastapi-first-page.png", "sample": "03-python-fastapi/shopping-list/01-first-page", "path": "/", "width": 620, "height": 180},
+    {"file": "fastapi-values.png", "sample": "03-python-fastapi/shopping-list/02-values", "path": "/", "width": 620, "height": 236},
+    {"file": "fastapi-exercise-1-index.png", "sample": "exercises/03-01-fastapi-jinja2/exercise-1", "path": "/", "width": 480, "height": 160},
+    {"file": "fastapi-exercise-1-about.png", "sample": "exercises/03-01-fastapi-jinja2/exercise-1", "path": "/about", "width": 480, "height": 160},
+    {"file": "fastapi-list-for.png", "sample": "03-python-fastapi/shopping-list/03-list-for", "path": "/", "width": 480, "height": 250},
+    {"file": "fastapi-list-if.png", "sample": "03-python-fastapi/shopping-list/04-if", "path": "/", "width": 480, "height": 250},
+    {"file": "fastapi-exercise-2.png", "sample": "exercises/03-01-fastapi-jinja2/exercise-2", "path": "/", "width": 480, "height": 230},
+    {"file": "fastapi-layout.png", "sample": "03-python-fastapi/shopping-list/05-layout", "path": "/", "width": 700, "height": 330},
+    {"file": "fastapi-exercise-3.png", "sample": "exercises/03-01-fastapi-jinja2/exercise-3", "path": "/", "width": 480, "height": 272},
+    {"file": "fastapi-budget-get.png", "sample": "03-python-fastapi/shopping-list/06-budget-get", "path": "/", "steps": [{"fill": "input[name=budget]", "value": "6000"}, {"click": "text=Check"}], "width": 660, "height": 344},
+    {"file": "fastapi-budget-abc.png", "sample": "03-python-fastapi/shopping-list/06-budget-get", "path": "/", "steps": [{"fill": "input[name=budget]", "value": "abc"}, {"click": "text=Check"}], "width": 660, "height": 344},
+    {"file": "fastapi-exercise-4-number.png", "sample": "exercises/03-01-fastapi-jinja2/exercise-4", "path": "/converter", "steps": [{"fill": "input[name=amount]", "value": "50"}, {"click": "button"}], "width": 480, "height": 202},
+    {"file": "fastapi-exercise-4-text.png", "sample": "exercises/03-01-fastapi-jinja2/exercise-4", "path": "/converter", "steps": [{"fill": "input[name=amount]", "value": "abc"}, {"click": "button"}], "width": 480, "height": 202},
+    {"file": "fastapi-item-links.png", "sample": "03-python-fastapi/shopping-list/07-item-path", "path": "/", "width": 620, "height": 280},
+    {"file": "fastapi-item-path.png", "sample": "03-python-fastapi/shopping-list/07-item-path", "path": "/items/2", "width": 620, "height": 200},
+    {"file": "fastapi-item-error.png", "sample": "03-python-fastapi/shopping-list/07-item-path", "path": "/items/9", "width": 620, "height": 200},
+    {"file": "fastapi-exercise-5-film.png", "sample": "exercises/03-01-fastapi-jinja2/exercise-5", "path": "/films/0", "width": 480, "height": 200},
+    {"file": "fastapi-exercise-5-error.png", "sample": "exercises/03-01-fastapi-jinja2/exercise-5", "path": "/films/9", "width": 480, "height": 200},
+    {"file": "fastapi-add-post.png", "sample": "03-python-fastapi/shopping-list/08-add-post", "path": "/", "steps": [{"fill": "input[name=name]", "value": "milk"}, {"fill": "input[name=price]", "value": "150"}, {"click": "text=Add"}], "width": 700, "height": 530},
+    {"file": "fastapi-exercise-6.png", "sample": "exercises/03-01-fastapi-jinja2/exercise-6", "path": "/", "steps": [{"fill": "input[name=title]", "value": "Alien"}, {"fill": "input[name=year]", "value": "1979"}, {"click": "text=Add"}], "width": 480, "height": 420}
 ]

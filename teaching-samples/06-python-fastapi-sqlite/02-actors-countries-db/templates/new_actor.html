@@ -1,0 +1,25 @@
+{% extends "layout.html" %}
+
+{% block title %}A new actor{% endblock %}
+
+{% block content %}
+<h1>A new actor</h1>
+<form method="post" action="/actors/add">
+    <p>Name: <input class="form-control" name="name"></p>
+    <p>Country:
+        <select class="form-control" name="country_id">
+            {% for country in countries %}
+            <option value="{{ country.country_id }}">{{ country.country_name }}</option>
+            {% endfor %}
+        </select>
+    </p>
+    <p>Born: <input class="form-control" name="born"></p>
+    <button class="btn btn-primary">Add</button>
+</form>
+
+<h2 class="mt-4">The country is not in the list?</h2>
+<form method="post" action="/countries/add">
+    <p>The name of the country: <input class="form-control" name="country_name"></p>
+    <button class="btn btn-secondary">Add the country</button>
+</form>
+{% endblock %}

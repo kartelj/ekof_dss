@@ -1,0 +1,12 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ item.name }}{% endblock %}
+
+{% block content %}
+<h1>{{ item.name | upper }}</h1>
+<p>Price: {{ item.price }} RSD, with VAT {{ with_vat }} RSD.</p>
+<form method="post" action="/items/{{ item.item_id }}/delete">
+    <button>Delete</button>
+</form>
+<p><a href="/">Back to the list</a></p>
+{% endblock %}

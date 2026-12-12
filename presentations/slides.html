@@ -73,7 +73,9 @@
         }
 
         function copyCode(code, button) {
-            const text = code.textContent.replace(/\n$/, "");
+            // a block with highlighted lines is a table: every line of the code is a cell of its own
+            const lines = [...code.querySelectorAll(".hljs-ln-code")].map(line => line.textContent.trimEnd());
+            const text = (lines.length ? lines.join("\n") : code.textContent).replace(/\n$/, "");
             const done = () => {
                 button.textContent = "Copied";
                 setTimeout(() => button.textContent = "Copy", 1500);

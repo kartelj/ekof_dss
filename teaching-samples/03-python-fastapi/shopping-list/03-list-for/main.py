@@ -1,8 +1,6 @@
 """
-Step 03: the whole list.
-
-The page / shows all the items of a list: the template repeats a piece of HTML
-for every item ({% for %}). The total is calculated in Python, by a function.
+Step 03: the whole list. The template repeats a piece of HTML for every item; Python
+calculates the total.
 
 Start it with      python main.py
 and then open      http://localhost:8000
@@ -16,31 +14,24 @@ from fastapi.templating import Jinja2Templates
 
 BASE_DIR = Path(__file__).parent  # the folder of this file
 
-app = FastAPI(title="Shopping list")  # the application
-templates = Jinja2Templates(directory=BASE_DIR / "templates")  # the template engine
+app = FastAPI()  # the application
+templates = Jinja2Templates(directory=BASE_DIR / "templates")  # the templates of the pages
 
 title = "Shopping list"
-items = [  # a list of dictionaries, as in the shopping list of module 02
+items = [  # a list of dictionaries, as in module 02
     {"name": "notebook", "price": 1250},
     {"name": "pen", "price": 120},
     {"name": "backpack", "price": 4500},
 ]
 
 
-def total_price(items: list[dict]) -> int:
-    """The sum of the prices of all the items."""
+@app.get("/")
+def index(request: Request):
     total = 0
     for item in items:
         total = total + item["price"]
-    return total
-
-
-@app.get("/")
-def index(request: Request):
-    total = total_price(items)
-    return templates.TemplateResponse(
-        request, "index.html", {"title": title, "items": items, "total": total}
-    )
+    values = {"title": title, "items": items, "total": total}
+    return templates.TemplateResponse(request, "index.html", values)
 
 
 @app.get("/about")

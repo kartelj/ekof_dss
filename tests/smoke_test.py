@@ -5,13 +5,13 @@ A quick check that every sample of the course still works.
 
 The samples are copied to a temporary folder and run there, so nothing in the
 repository is changed. For every web application the test requests all the
-addresses that need no parameters and expects an answer without an error.
+addresses that need no parameters and expects an answer without an error
+(an application with a database first gets it, with its create_database.py).
 
 The archives of the folder downloads must hold the current files of the samples
-(tools/make_zips.py makes them). The solutions of the assignments (the folder
-exercises) are checked as well:
-the programs run with the answers a user would type, and the applications are
-requested like the samples.
+(tools/make_zips.py makes them). The solutions of the assignments and exercises
+(the folder exercises) are checked as well: the programs run with the answers
+a user would type, and the applications are requested like the samples.
 
 Run it after changing the samples, or after upgrading the packages in requirements.txt.
 """
@@ -64,6 +64,15 @@ def run(folder: Path, arguments: list[str], typed: str = "") -> tuple[bool, str]
     return result.returncode == 0, output[-1] if output else ""
 
 
+def check_application(folder: Path) -> tuple[bool, str]:
+    """Makes the database of the application, if it has one, and then requests its pages."""
+    if (folder / "create_database.py").exists():
+        ok, details = run(folder, ["create_database.py"])
+        if not ok:
+            return ok, details
+    return run(folder, ["-c", CHECK_APPLICATION])
+
+
 def main() -> int:
     results = []  # (name of the sample, "ok" / "FAILED" / "skipped", details)
 
@@ -105,7 +114,7 @@ def main() -> int:
             p.parent for p in samples.rglob("main.py") if "FastAPI(" in p.read_text(encoding="utf-8")
         )
         for folder in applications:
-            ok, details = run(folder, ["-c", CHECK_APPLICATION])
+            ok, details = check_application(folder)
             record(folder, ok, details)
 
         # --- the solutions of the assignments: programs, with the answers they ask for
@@ -119,7 +128,7 @@ def main() -> int:
         # --- applications
         for main in sorted(exercises.rglob("main.py")):
             if "FastAPI(" in main.read_text(encoding="utf-8"):
-                ok, details = run(main.parent, ["-c", CHECK_APPLICATION])
+                ok, details = check_application(main.parent)
                 results.append((f"exercises/{main.parent.relative_to(exercises)}", "ok" if ok else "FAILED", details))
 
     # --- the downloads: every archive of the folder downloads must hold the current files of its samples

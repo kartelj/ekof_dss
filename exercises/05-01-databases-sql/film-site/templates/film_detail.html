@@ -1,0 +1,13 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ film.title }}{% endblock %}
+
+{% block content %}
+<h1>{{ film.title }}</h1>
+<p>Year: {{ film.year }}</p>
+<p>Director: {{ film.director }}</p>
+<form method="post" action="/films/{{ film.film_id }}/delete">
+    <button>Delete</button>
+</form>
+<p><a href="/">Back to the list</a></p>
+{% endblock %}

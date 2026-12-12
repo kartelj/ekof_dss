@@ -1,33 +1,57 @@
 # 04 - The actors application, step by step
 
-One web application - *Vanity Fair*, a list of actors - built in small steps.
+One web application - *Vanity Fair*, a list of actors - built in five small steps, with the ideas of the lecture
+[Introduction to FastAPI and Jinja2](../../presentations/03-01-fastapi-jinja2.md).
 Every folder is a complete application: it contains everything from the previous step, plus one new idea.
 
 ```text
-cd 06-actors-click
+cd 01-actors-list
 python main.py
 ```
 
-Then open <http://localhost:8000>. Only one step can run at a time (they all use the same port).
+Then open <http://localhost:8000>. Only one step can run at a time (they all use the same port):
+stop it with Ctrl+C before you start the next one.
 
-| Step | What is new |
-|---|---|
-| `01-actors-new` | a new application: a home page, a counter, data from a file, a menu |
-| `02-actors-display` | displaying data; the first component (a Jinja2 macro in `templates/components`) |
-| `03-actors-model` | the model: the data class `Actor` (`models/actor.py`) |
-| `04-actors-edit` | a form that changes the actor |
-| `05-actors-list` | a list of actors, read from `sample-data/actors.json` |
-| `06-actors-click` | selecting an actor from the list (`/?selected=3`) |
-| `07-actors-decomposition` | the component is split into two: `Actors` and `ActorDetail` |
-| `08-actors-service-data` | a service that obtains the data: the module `services/actor_service.py` |
-| `09-actors-service-msg` | a second service, for messages (`services/messaging_service.py`); the component `AppMessages` |
-| `10-actors-navigation` | several pages with their own addresses: `/dashboard`, `/actors`, `/actordetail/3` |
-| `11-actors-service-add` | adding an actor |
-| `12-actors-service-delete` | deleting an actor |
-| `13-actors-service-search` | searching |
+| Step | What the application can do now | What is new | In the lecture |
+|---|---|---|---|
+| `01-actors-list` | show the actors in a table | a list of dictionaries, a loop, a layout - with the look of Bootstrap | steps 03 to 05 |
+| `02-actor-detail` | show a page for every actor | the number in the address: `/actors/3`; the page `error.html` | step 07 |
+| `03-actor-add` | add an actor | the page `/new` with a `POST` form; the values are checked with `to_number` and `if` | steps 06 and 08 |
+| `04-actor-edit` | change the data of an actor | a form that already shows the values | new |
+| `05-actor-delete` | delete an actor | a form with only a button | step 08 |
 
-To see what a step has changed, compare its folder with the previous one, for example with
-`diff -r 10-actors-navigation 11-actors-service-add` (or with the folder comparison of your editor).
+## The files
 
-The actors are kept in the memory of the program: changes are lost when the application is restarted.
-In module 06 the same application keeps its data in a database.
+```text
+main.py                        the list of the actors, and one function for every address
+templates/layout.html          the frame of every page
+templates/menu.html            the menu, a part of the layout
+templates/index.html           the table of the actors
+templates/actor_detail.html    the page of one actor
+templates/new_actor.html       the form for a new actor
+templates/error.html           the page with the message about an error
+```
+
+The addresses of the last step, `05-actor-delete`:
+
+| Address | Function | What it does |
+|---|---|---|
+| `GET /` | `index` | shows the table of the actors |
+| `GET /actors/3` | `actor_detail` | shows the form with the data of one actor |
+| `GET /new` | `new_actor` | shows the empty form for a new actor |
+| `POST /actors/add` | `add_actor` | checks the values, adds the actor, and goes back to `/` |
+| `POST /actors/3/save` | `save_actor` | checks the values, changes the actor, and goes back to `/` |
+| `POST /actors/3/delete` | `delete_actor` | deletes the actor, and goes back to `/` |
+
+## What to look at
+
+- **A form that already shows the values** (`04-actor-edit`). It is the form for a new actor, but every field has a
+  value: `value="{{ actor.name }}"`. The address in `action` says which actor is changed. The function `save_actor`
+  puts a new dictionary in the same place of the list.
+- **What a step has changed.** In Visual Studio Code, click with the right button on `main.py` of one step and choose
+  *Select for Compare*; then on `main.py` of the next step, and choose *Compare with Selected*.
+- **The number in the address is the position in the list**, as in the shopping list. When an actor is deleted, all the
+  actors after it move up by one place, and their addresses change. In a database every actor has a number of its own,
+  which never changes.
+- **The list is in the memory of the program**: the changes are lost when the application is restarted. In module 06
+  the same application keeps its data in a database.

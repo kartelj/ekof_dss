@@ -1,42 +1,84 @@
 """
-The actors application with a database, step 1: the actors are in a table.
+Step 01: the actors are in a database, in the table actor.
 
-    browser  <-- HTML -->  web application  <-- SQL -->  database
-                           (this program)                actors.db
-
-This is the last step of the actors application (module 04), with one change: the
-actor service keeps the actors in the SQLite database actors.db instead of a list in
-memory (services/actor_service.py, database.py). The pages are almost the same.
-Add an actor, restart the application - and the actor is still there.
-
-Start it with      python main.py
-and then open      http://localhost:8000
+Make the database once, with      python create_database.py
+Start the application with        python main.py
+and then open                     http://localhost:8000
 """
 
+from pathlib import Path
+
 import uvicorn
-from fastapi import FastAPI
+from fastapi import FastAPI, Form, Request
 from fastapi.responses import RedirectResponse
-from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
 
-from database import create_database
-from pages import actor_detail, actors, dashboard, messages
-from templating import BASE_DIR
+import database
 
-create_database()  # the first time: makes the file actors.db, with the first actors
+BASE_DIR = Path(__file__).parent  # the folder of this file
 
-app = FastAPI(title="Vanity Fair")
-app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
+app = FastAPI()  # the application
+templates = Jinja2Templates(directory=BASE_DIR / "templates")  # the templates of the pages
 
-app.include_router(dashboard.router)
-app.include_router(actors.router)
-app.include_router(actor_detail.router)
-app.include_router(messages.router)
+
+def to_number(text):
+    """Turns a text into a whole number. A text that is not a number gives -1."""
+    try:
+        return int(text)
+    except ValueError:
+        return -1
 
 
 @app.get("/")
-def index():
-    """The application starts with the dashboard."""
-    return RedirectResponse("/dashboard")
+def index(request: Request):
+    values = {"actors": database.query("SELECT * FROM actor ORDER BY name")}
+    return templates.TemplateResponse(request, "index.html", values)
+
+
+@app.get("/actors/{actor_id}")
+def actor_detail(request: Request, actor_id: str):
+    rows = database.query("SELECT * FROM actor WHERE actor_id = ?", [actor_id])
+    if len(rows) == 0:
+        values = {"message": "There is no such actor."}
+        return templates.TemplateResponse(request, "error.html", values)
+    values = {"actor": rows[0]}
+    return templates.TemplateResponse(request, "actor_detail.html", values)
+
+
+@app.get("/new")
+def new_actor(request: Request):
+    return templates.TemplateResponse(request, "new_actor.html")
+
+
+@app.post("/actors/add")
+def add_actor(request: Request, name: str = Form(""), country: str = Form(""), born: str = Form("")):
+    year = to_number(born)
+    if name == "" or country == "" or year < 0:
+        values = {"message": "Type a name, a country, and a year of birth that is a whole number."}
+        return templates.TemplateResponse(request, "error.html", values)
+    database.change("INSERT INTO actor (name, country, born) VALUES (?, ?, ?)", [name, country, year])
+    return RedirectResponse("/", status_code=303)
+
+
+@app.post("/actors/{actor_id}/save")
+def save_actor(
+    request: Request, actor_id: str, name: str = Form(""), country: str = Form(""), born: str = Form("")
+):
+    year = to_number(born)
+    if name == "" or country == "" or year < 0:
+        values = {"message": "Type a name, a country, and a year of birth that is a whole number."}
+        return templates.TemplateResponse(request, "error.html", values)
+    database.change(
+        "UPDATE actor SET name = ?, country = ?, born = ? WHERE actor_id = ?",
+        [name, country, year, actor_id],
+    )
+    return RedirectResponse("/", status_code=303)
+
+
+@app.post("/actors/{actor_id}/delete")
+def delete_actor(actor_id: str):
+    database.change("DELETE FROM actor WHERE actor_id = ?", [actor_id])
+    return RedirectResponse("/", status_code=303)
 
 
 if __name__ == "__main__":

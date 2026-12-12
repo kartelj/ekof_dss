@@ -103,6 +103,57 @@
     background-color: #272822;
 }
 
+/* a slide with a long file: smaller letters, so that the whole file fits, written as
+       <!-- .slide: class="listing" -->
+       ## The title */
+
+.reveal section.listing pre {
+    font-size: .5em;
+}
+
+.reveal section.listing pre code {
+    max-height: none;
+}
+
+/* the label of a block of code: the name of the file, and what to do with the code, written as
+       **`main.py`** - replace the function `index`
+       (an empty line, and then the block)
+   it looks like the tab of the file in an editor */
+
+.reveal p:has(> strong:first-child > code):has(+ pre) {
+    font-size: .68em;
+    line-height: 1.5;
+    margin: .55em 0 0 0;
+}
+
+.reveal p:has(+ pre) > strong:first-child > code {
+    display: inline-block;
+    font-size: 1em;
+    color: #fff;
+    background-color: #272822;
+    border-radius: 6px 6px 0 0;
+    padding: .15em .8em .1em .8em;
+}
+
+.reveal p:has(> strong:first-child > code) + pre {
+    margin-top: 0;
+}
+
+.reveal p:has(> strong:first-child > code) + pre code {
+    border-top-left-radius: 0;
+}
+
+/* new lines in a block of code, written as ```html [5,8-11] : the other lines are a little darker */
+
+.reveal pre table {
+    font-size: 1em;
+    margin: 0;
+}
+
+.reveal .hljs.has-highlights tr:not(.highlight-line) {
+    opacity: .6;
+}
+
 /* the button that copies the code of a block: shown when the mouse is over the block */
 
 .reveal pre {
@@ -182,6 +233,36 @@
     min-width: 0;
 }
 
+/* the left column is wider, and the letters of the right one are smaller: <div class="columns wide"> */
+
+.reveal .columns.wide > div:first-child {
+    flex: 1.5;
+}
+
+.reveal .columns.wide > div:last-child {
+    font-size: .8em;
+}
+
+/* an exercise with its steps on the left and pictures of the result on the right, in smaller letters:
+   <div class="columns steps"> */
+
+.reveal .columns.steps {
+    font-size: .74em;
+}
+
+.reveal .columns.steps > div:first-child {
+    flex: 1.7;
+}
+
+.reveal .columns.steps > div:first-child > :first-child,
+.reveal .columns.steps > div:last-child > :first-child {
+    margin-top: 0;
+}
+
+.reveal .columns.steps pre {
+    font-size: .7em;
+}
+
 .reveal .columns img {
     max-width: 100%;
     margin-top: .5em;
@@ -259,6 +340,39 @@
 .reveal details[open] > summary {
     color: #fff;
     background-color: #2e7d32;
+}
+
+/* the whole text of a file, hidden until a click on its button:
+       <details class="file"><summary>The whole main.py</summary>
+       (markdown, with an empty line before and after it)
+       </details> */
+
+.reveal details.file:not([open]) {
+    display: inline-block;
+    margin-right: .5em;
+}
+
+.reveal details.file > summary {
+    color: #444;
+    border-color: #999;
+}
+
+.reveal details.file[open] {
+    border-top-color: #444;
+}
+
+.reveal details.file[open] > summary {
+    color: #fff;
+    background-color: #444;
+    border-color: #444;
+}
+
+.reveal details pre {
+    font-size: .5em;
+}
+
+.reveal details pre code {
+    max-height: none;
 }
 
 /* the number of the slide: bottom left, so that it is not under the navigation arrows */

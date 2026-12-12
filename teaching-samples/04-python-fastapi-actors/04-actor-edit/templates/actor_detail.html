@@ -1,0 +1,15 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ actor.name }}{% endblock %}
+
+{% block content %}
+<h1>{{ actor.name }}</h1>
+<form method="post" action="/actors/{{ position }}/save">
+    <p>Name: <input class="form-control" name="name" value="{{ actor.name }}"></p>
+    <p>Country: <input class="form-control" name="country" value="{{ actor.country }}"></p>
+    <p>Born: <input class="form-control" name="born" value="{{ actor.born }}"></p>
+    <button class="btn btn-primary">Save</button>
+</form>
+<br>
+<p><a href="/">Back to the list</a></p>
+{% endblock %}

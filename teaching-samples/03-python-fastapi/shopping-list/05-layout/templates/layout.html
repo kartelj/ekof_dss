@@ -3,13 +3,11 @@
 <head>
     <meta charset="utf-8">
     <title>{% block title %}Shopping list{% endblock %}</title>
-    <link rel="stylesheet" href="/static/css/site.css">
+    <link rel="stylesheet" href="/static/site.css">
 </head>
 <body>
     {% include "menu.html" %}
-    <main>
-        {% block content %}{% endblock %}
-    </main>
+    {% block content %}{% endblock %}
     <footer>Developing Software Solutions</footer>
 </body>
 </html>

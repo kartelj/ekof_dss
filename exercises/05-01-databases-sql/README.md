@@ -1,50 +1,61 @@
-# Assignment: the film site, with a database
+# The exercises and the assignment of the lecture on databases
 
-The solution of the assignment of the lecture
-[Introduction to databases and SQL](../../presentations/05-01-databases-sql.md).
+The solutions of the lecture [Introduction to databases and SQL](../../presentations/05-01-databases-sql.md):
 
-The task in brief: the film site of the assignment of the lecture on FastAPI
-([03-01-fastapi-jinja2](../03-01-fastapi-jinja2/)) keeps its films in a SQLite database instead of a global list:
+| Folder | What it is |
+|---|---|
+| `exercise-3` | the shopping list, step 01, with a button *Delete* on the page of every item |
+| `exercise-4` | the shopping list, step 02, with a page that shows the number of items and the total of every category |
+| `film-site` | the assignment: a film site with a database |
 
-- `database/create-tables.sql`: the table `film` (`film_id`, `title`, `year`, `director`), and
-  `database/insert-data.sql`: three films;
-- `database.py`: as in the shopping list of the lecture, with the file `films.db`;
-- the page `/`: the number of films, with `COUNT(*)`;
-- the page `/films`: the films sorted by year, every title a link to the page of its film;
-- the page `/films/{film_id}`: one film, found by its primary key - or `404 Not Found`;
-- the page `/films/add`: a POST form; the film is added with an `INSERT`, then Post/Redirect/Get.
+Exercises 1 and 2 are done in the console; their solutions are on the slides.
 
-## Running it
+## Running a solution
 
-In the folder of the solution, with the packages of the course installed (the first lecture):
+In the folder of the solution, with the packages of the course installed (the first lecture). The first command makes
+the database, so it is needed only once:
 
 ```text
+cd film-site
+python create_database.py
 python main.py
 ```
 
-Then open <http://localhost:8000>. The first start makes the file `films.db`. To start again with the three films
-of the beginning, stop the application and delete `films.db`.
+Then open <http://localhost:8000>. To get the first data back, run `python create_database.py` again.
 
-## How to check it
+## The assignment: a film site with a database
 
-- The home page says that there are 3 films; the list is sorted by year.
-- Add the film *Heat*, 1995, Michael Mann: it is the first film of the list, and its page is `/films/4`.
-- Stop the program and start it again: *Heat* is still there.
-- `/films/99` answers `{"detail":"Film not found"}` (404).
-- In the console, `python -m sqlite3 films.db`: `SELECT * FROM film;` shows the same films as the page.
+The application has one table, `film` (`film_id`, `title`, `year`, `director`), and these addresses:
 
-## Files
+| Address | Function | What it does |
+|---|---|---|
+| `GET /` | `index` | shows the films, sorted by year, and their number |
+| `GET /films/{film_id}` | `film_detail` | shows one film, or the page of the error |
+| `GET /new` | `new_film` | shows the form for a new film |
+| `POST /films/add` | `add_film` | checks the values, adds the film, and goes back to `/` |
+| `POST /films/{film_id}/delete` | `delete_film` | deletes the film, and goes back to `/` |
+
+How to check it:
+
+- The page `/` shows *Alien* (1979), *Fargo* (1996) and *Amélie* (2001), in this order, and *Number of films: 3*.
+- Every title leads to the page of its film. `/films/99` and `/films/abc` show *There is no such film.*
+- Add *Heat*, 1995, Michael Mann: it is the second film of the list. Press F5: it is not added again.
+- Stop the program, and start it again: *Heat* is still there.
+- Add a film without a title, or with the year `abc`: the page of the error says what is wrong.
+- Open the page of *Heat*, and press *Delete*: there are three films again.
+
+Its files:
 
 ```text
-main.py                          the application: all the routes, with their SQL
-database.py                      the connection to films.db: create_database(), query(), change()
-database/create-tables.sql       the table film
-database/insert-data.sql         the first three films
-templates/layout.html            the frame of every page
-templates/components/film.html   the component FilmItem
-templates/index.html             /
-templates/films.html             /films
-templates/film_detail.html       /films/{film_id}
-templates/add_film.html          /films/add
-static/css/site.css              the style sheet
+tables.sql                  the table film, and its first three rows
+create_database.py          makes films.db from tables.sql
+database.py                 two functions: query for SELECT, change for INSERT, UPDATE and DELETE
+main.py                     one function for every address, each with its SQL
+templates/layout.html       the frame of every page
+templates/menu.html         the menu, a part of the layout
+templates/index.html        the page /
+templates/film_detail.html  the page of one film
+templates/new_film.html     the form for a new film
+templates/error.html        the page with the message about an error
+static/site.css             the style sheet
 ```

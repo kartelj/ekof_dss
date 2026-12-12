@@ -1,0 +1,12 @@
+{% extends "layout.html" %}
+
+{% block title %}Converter{% endblock %}
+
+{% block content %}
+<h1>Euros to dinars</h1>
+<form method="get" action="/converter">
+    Euros: <input name="amount" value="{{ amount }}" size="6">
+    <button>Convert</button>
+</form>
+<p>{{ message }}</p>
+{% endblock %}

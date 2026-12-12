@@ -31,11 +31,11 @@ RESTful service. The technologies are:
 | Databases | `05-01-databases-sql` | `05-python-db-sqlite` |
 | The complete system | | `06-python-fastapi-sqlite` |
 
-Other files: `index.md` is the home page of the course, `downloads/` holds one ZIP archive of the samples
-for every module, `exercises/` the solutions of the assignments, `requirements.txt` lists the Python
-packages, `tests/smoke_test.py`
-checks that all the samples work, `tools/make_zips.py` makes the archives of `downloads/`,
-and `tools/take_screenshots.py` takes the screenshots of the lectures.
+Other files: `index.md` is the home page of the course, `project.md` the project of the course, `downloads/` holds
+one ZIP archive of the samples for every module, `exercises/` the solutions of the assignments and exercises,
+`requirements.txt` lists the Python packages, `tests/` checks that all the samples work and that the code of the slides
+leads to them, `tools/make_zips.py` makes the archives of `downloads/`, and `tools/take_screenshots.py` takes the
+screenshots of the lectures.
 
 ## Getting started
 
@@ -75,7 +75,14 @@ python main.py
 
 In module 01 that folder is the folder of the module itself. In module 03 it is the folder of the module (a larger
 application), or a step of the shopping list - go there first, e.g. `cd shopping-list/01-first-page`. In modules
-04, 05 and 06 a sample is a sub-folder of the module, e.g. `cd 13-actors-service-search` in the folder of module 04.
+04, 05 and 06 a sample is a sub-folder of the module, e.g. `cd 05-actor-delete` in the folder of module 04.
+
+An application with a database - modules 05 and 06 - needs its database first. This makes it, or makes it again with
+the first data:
+
+```text
+python create_database.py
+```
 
 Then open `http://localhost:8000`. Stop a program with `Ctrl+C`.
 While a program is running, it restarts by itself whenever you change and save one of its files.
@@ -84,11 +91,11 @@ While a program is running, it restarts by itself whenever you change and save o
 |---|---|---|
 | `01-html-css-bootstrap` | static pages: HTML, CSS and Bootstrap samples | `localhost:8000` |
 | `02-python-intro` | small programs, started by name: `python 01_hello.py` | (programs for the terminal) |
-| `03-python-fastapi/shopping-list/01...09` | the application of the lecture: the shopping list, built in 9 steps | `localhost:8000` |
+| `03-python-fastapi/shopping-list/01...08` | the application of the lecture: the shopping list, built in 8 steps | `localhost:8000` |
 | `03-python-fastapi` | Python, shown through the pages of a small web application | `localhost:8000` |
-| `04-python-fastapi-actors/01...13` | one web application, built in 13 steps | `localhost:8000` |
-| `05-python-db-sqlite/shopping-list-db` | the shopping list of module 03, with its items in a SQLite database | `localhost:8000` |
-| `06-python-fastapi-sqlite/01...02` | the actors application, with its data in a SQLite database | `localhost:8000` |
+| `04-python-fastapi-actors/01...05` | the actors application, built in 5 steps | `localhost:8000` |
+| `05-python-db-sqlite/01...02` | the shopping list of module 03, with its items in a SQLite database | `localhost:8000` |
+| `06-python-fastapi-sqlite/01...03` | the actors application, with its data in a SQLite database | `localhost:8000` |
 
 Each module has its own `README.md` with the details.
 
@@ -120,6 +127,13 @@ To change a lecture, edit its `.md` file: slides are separated by a line with th
 (`---`), and every slide starts with `## Title`. Code and the page it makes can stand side by side
 in two columns - see the comment in `presentations/slides.css`.
 
+The lectures `03-01-fastapi-jinja2` and `05-01-databases-sql` build an application on the slides: a student copies the
+code, block by block, and has a working application after every step. The line above a block says where its code goes,
+for example ``**`main.py`** - the whole file``, ``**`main.py`** - replace the function `index` `` or
+``**`main.py`** - add below the function `index` ``. A block without such a line is only an explanation.
+After changing such a lecture, run `python tests/follow_slides.py`: it does what a student does, and compares the
+result with the samples and with the solutions of the exercises.
+
 The pictures are in `presentations/images`: the diagrams are SVG files written by hand, the
 screenshots (PNG) are taken by a program that starts the samples and opens their pages in a browser.
 What it takes is described in `tools/screenshots/<lecture>.json`. After a change of a sample,
@@ -138,7 +152,7 @@ It uses Google Chrome if it is installed; otherwise first run `python -m playwri
 python tests/smoke_test.py
 ```
 
-starts every sample (in a temporary copy) and requests its pages. Use it after changing
+starts every sample and every solution (in a temporary copy) and requests its pages. Use it after changing
 the samples. `requirements.txt` has no versions, so it is also worth running when new versions of the
 packages come out.
 

@@ -9,8 +9,8 @@ Developing Software Solutions
 - A **program** is a list of instructions, written in a text file. The computer carries them out one after another.
 - **Python** is one of the most widely used programming languages: data analysis, finance, automation, machine learning, web applications.
 - Its programs are short and easy to read. It is free and runs on Windows, macOS and Linux.
-- In this course Python builds the web applications, the services and the databases of the next modules.
-- This lecture: the language, with small programs that run in the terminal. First the basics, then the pieces that the web applications of the next modules need - up to data classes.
+- In this course Python builds the web applications of the next modules, and works with their databases.
+- This lecture: the language, with small programs that run in the terminal. First the basics, then a few more pieces - up to data classes.
 
 Samples: `02-python-intro.zip` from the page of the course - one small program for every topic. Unzip it, and open the folder `02-python-intro` in VS Code.
 
@@ -751,7 +751,7 @@ print(shop.price_with_vat(1000))    # 1200.0
 - A **module** is a file with Python code. `import` makes its functions available: `module.function`.
 - The **standard library** comes with Python: `math`, `random`, `datetime`, `json` and many more.
 - Our own file is a module too: `shop.py` holds the functions of a small shop.
-- A folder of modules is a **package**. The web applications keep their modules in such folders: `from pages import about` imports the module `pages/about.py`.
+- A web application with a database (module 05) has such a file too: `import database` makes the functions of its file `database.py` available.
 
 Sample: `02-python-intro/09_modules.py`, `shop.py`
 
@@ -918,10 +918,13 @@ Demonstration: add two items, type 12,5 as a price, show the list, type an unkno
 
 ## Python for the web applications
 
-The basics are enough for programs like the shopping list. The web applications of the next modules use a few more pieces of the language:
+The basics are enough for programs like the shopping list. The web applications of the next modules need two more pieces of the language:
 
 - **global variables**, which keep a value between the calls of the functions;
-- **type hints**, which say the type that a value is meant to have;
+- **type hints**, which say the type that a value is meant to have.
+
+The others are useful in larger programs:
+
 - lists passed to functions, **tables** (lists of lists) and **tuples**;
 - **data classes**: records with named fields, also read from a JSON file.
 
@@ -1005,7 +1008,7 @@ quantity = "three"                # no error: the hints are not checked
 
 - A **type hint** tells which type we expect: `name: type` for a variable or for a parameter of a function, `-> type` for the result of a function.
 - Python does not check the hints when the program runs. They are documentation for the reader, and editors use them to warn about mistakes.
-- Libraries can read them: a data class takes its fields from the hints (later in this lecture), and FastAPI converts the values of a form by them (module 03).
+- Libraries can read them: a data class takes its fields from the hints (later in this lecture), and FastAPI learns from them what a function needs, for example `request: Request` (module 03).
 
 Sample: `02-python-intro/13_type_hints.py`
 
@@ -1223,7 +1226,7 @@ print(star == Actor("John", "Goodman", 9.7))   # True      the fields are compar
 ```
 
 - `Actor(...)` is called like a function. It makes an **object** of the class: one actor, with its own values.
-- A field of an object is reached with a dot. The templates of the web applications use the same dot: `{{ actor.first_name }}`.
+- A field of an object is reached with a dot. The templates of the web applications use the same dot, for dictionaries too: `{{ item.name }}`.
 - A wrong name is an error at once: `Actor(frist_name="Kevin")` gives a `TypeError`, `star.frist_name` an `AttributeError`.
 
 Sample: `02-python-intro/16_data_classes.py`
@@ -1286,7 +1289,7 @@ print(forecasts[0])     # WeatherForecast(date=datetime.date(2026, 10, 5), tempe
 ```
 
 - `json.loads` gives a list of dictionaries. The loop makes an object of the data class from each of them.
-- The actors application of module 04 reads its actors from a JSON file in the same way.
+- Data that comes from the web is read in the same way.
 
 Sample: `02-python-intro/17_from_json.py`, `sample-data/weather.json`
 
@@ -1380,9 +1383,9 @@ python -m pip, not only pip: so the packages surely go into the same Python that
 ## Python in the rest of the course
 
 - **Module 03**: web applications with **FastAPI**. A Python function answers a request from the browser, and a dictionary carries the values into an HTML template. What an application remembers is kept in global variables.
-- **Module 04** builds one application step by step: its actors are objects of a data class, read from a JSON file. **Modules 05 and 06** add a database to it.
+- **Module 04** builds one more application step by step: a list of actors, in which every actor is a dictionary. In **modules 05 and 06** the data moves into a database.
 
-Everything in those modules is built from the pieces of this lecture: variables, decisions, loops, lists, dictionaries, functions, modules - and data classes.
+Everything in those modules is built from the pieces of this lecture: variables, decisions, loops, lists, dictionaries, functions and modules.
 
 ---
 

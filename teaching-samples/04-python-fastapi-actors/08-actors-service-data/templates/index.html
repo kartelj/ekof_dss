@@ -1,8 +1,0 @@
-{% extends "layout.html" %}
-
-{% from "components/actors.html" import Actors %}
-
-{% block content %}
-<h1>{{ title }}</h1>
-{{ Actors(actors, selected_actor) }}
-{% endblock %}

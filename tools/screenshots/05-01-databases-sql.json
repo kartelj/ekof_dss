@@ -1,8 +1,8 @@
 [
-    {
-        "file": "db-shopping-list.png",
-        "sample": "05-python-db-sqlite/shopping-list-db",
-        "path": "/",
-        "width": 700, "height": 442
-    }
+    {"file": "db-categories.png", "sample": "05-python-db-sqlite/02-categories-db", "path": "/", "width": 700, "height": 570},
+    {"file": "db-exercise-3.png", "sample": "exercises/05-01-databases-sql/exercise-3", "path": "/items/2", "width": 480, "height": 234},
+    {"file": "db-exercise-4.png", "sample": "exercises/05-01-databases-sql/exercise-4", "path": "/categories", "width": 480, "height": 214},
+    {"file": "db-film-index.png", "sample": "exercises/05-01-databases-sql/film-site", "path": "/", "width": 480, "height": 276},
+    {"file": "db-film-detail.png", "sample": "exercises/05-01-databases-sql/film-site", "path": "/films/1", "width": 480, "height": 276},
+    {"file": "db-film-new.png", "sample": "exercises/05-01-databases-sql/film-site", "path": "/new", "width": 480, "height": 276}
 ]

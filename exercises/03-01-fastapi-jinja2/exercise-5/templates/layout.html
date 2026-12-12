@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>{% block title %}My site{% endblock %}</title>
+    <link rel="stylesheet" href="/static/site.css">
+</head>
+<body>
+    {% include "menu.html" %}
+    {% block content %}{% endblock %}
+    <footer>Made by Ana</footer>
+</body>
+</html>

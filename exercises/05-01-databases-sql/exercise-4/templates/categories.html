@@ -1,0 +1,12 @@
+{% extends "layout.html" %}
+
+{% block title %}Categories{% endblock %}
+
+{% block content %}
+<h1>Categories</h1>
+<ul>
+    {% for category in categories %}
+    <li>{{ category.category_name }}: {{ category.number }} items, {{ category.total }} RSD</li>
+    {% endfor %}
+</ul>
+{% endblock %}

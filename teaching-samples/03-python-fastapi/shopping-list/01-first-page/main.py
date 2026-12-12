@@ -1,8 +1,5 @@
 """
-Step 01: the first page.
-
-The smallest web application: two addresses, / and /about, and a template for each of them.
-The templates are plain HTML: the functions only send them to the browser.
+Step 01: the first page. Two addresses, / and /about, and a template for each of them.
 
 Start it with      python main.py
 and then open      http://localhost:8000
@@ -16,8 +13,8 @@ from fastapi.templating import Jinja2Templates
 
 BASE_DIR = Path(__file__).parent  # the folder of this file
 
-app = FastAPI(title="Shopping list")  # the application
-templates = Jinja2Templates(directory=BASE_DIR / "templates")  # the template engine
+app = FastAPI()  # the application
+templates = Jinja2Templates(directory=BASE_DIR / "templates")  # the templates of the pages
 
 
 @app.get("/")

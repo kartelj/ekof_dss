@@ -1,0 +1,23 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<h1>{{ title }}</h1>
+<p>{{ films | length }} films</p>
+<ul>
+    {% for film in films %}
+    <li>
+        <a href="/films/{{ loop.index0 }}">{{ film.title | upper }}</a> ({{ film.year }})
+        {% if film.year < 2000 %}
+        - a classic
+        {% endif %}
+    </li>
+    {% endfor %}
+</ul>
+
+<h2>A new film</h2>
+<form method="post" action="/films/add">
+    Title: <input name="title" size="20">
+    Year: <input name="year" size="6">
+    <button>Add</button>
+</form>
+{% endblock %}

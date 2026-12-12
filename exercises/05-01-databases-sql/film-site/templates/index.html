@@ -1,0 +1,11 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<h1>Films</h1>
+<ul>
+    {% for film in films %}
+    <li>{{ film.year }}: <a href="/films/{{ film.film_id }}">{{ film.title }}</a></li>
+    {% endfor %}
+</ul>
+<p>Number of films: {{ films | length }}</p>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "layout.html" %}
+
+{% block title %}Countries{% endblock %}
+
+{% block content %}
+<h1>Countries</h1>
+<table class="table table-striped">
+    <tr>
+        <th>Country</th>
+        <th>Number of actors</th>
+    </tr>
+    {% for country in countries %}
+    <tr>
+        <td>{{ country.country_name }}</td>
+        <td>{{ country.number }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}

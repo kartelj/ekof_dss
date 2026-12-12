@@ -1,0 +1,25 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ actor.name }}{% endblock %}
+
+{% block content %}
+<h1>{{ actor.name }}</h1>
+<form method="post" action="/actors/{{ actor.actor_id }}/save">
+    <p>Name: <input class="form-control" name="name" value="{{ actor.name }}"></p>
+    <p>Country:
+        <select class="form-control" name="country_id">
+            {% for country in countries %}
+            <option value="{{ country.country_id }}" {% if country.country_id == actor.country_id %}selected{% endif %}>{{ country.country_name }}</option>
+            {% endfor %}
+        </select>
+    </p>
+    <p>Born: <input class="form-control" name="born" value="{{ actor.born }}"></p>
+    <button class="btn btn-primary">Save</button>
+</form>
+<br>
+<form method="post" action="/actors/{{ actor.actor_id }}/delete">
+    <button class="btn btn-danger">Delete</button>
+</form>
+<br>
+<p><a href="/">Back to the list</a></p>
+{% endblock %}
